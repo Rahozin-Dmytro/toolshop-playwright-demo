@@ -1,0 +1,67 @@
+# Toolshop (https://github.com/testsmith-io/practice-software-testing), prebuilt images.
+# Start:  docker compose up -d && docker compose exec laravel-api php artisan migrate:fresh --seed
+# Buggy version: SPRINT=sprint5-with-bugs. The API code lives in the laravel-app-code volume, so switch versions
+# with `docker compose down -v` first; otherwise the old API code stays in the volume.
+name: pst
+
+services:
+  laravel-api:
+    image: testsmith/practice-software-testing-${SPRINT:-sprint5}-api
+    environment:
+      - PHP_OPCACHE_VALIDATE_TIMESTAMPS=1
+      - DB_PORT=3306
+      - DB_HOST=mariadb
+      - host=localhost
+      - DISABLE_LOGGING=${DISABLE_LOGGING:-false}
+    volumes:
+      - laravel-app-code:/var/www
+    # Register and change-password call api.pwnedpasswords.com and wait up to 30 s when it is slow, which made user
+    # creation hang in tests. Pointing it at localhost fails the call at once; Laravel then treats the password as
+    # not breached. Trade-off: the breached-password rule is not active in this test environment.
+    extra_hosts:
+      - api.pwnedpasswords.com:127.0.0.1
+
+  angular-ui:
+    image: testsmith/practice-software-testing-${SPRINT:-sprint5}-ui
+    ports:
+      - 4200:4200
+    command: >
+      bash -c "ng serve --host 0.0.0.0 --port 4200"
+
+  web:
+    image: testsmith/practice-software-testing-web
+    ports:
+      - 8091:80
+    depends_on:
+      - laravel-api
+
+  cron:
+    image: testsmith/practice-software-testing-cron
+    restart: always
+    depends_on:
+      - mariadb
+      - laravel-api
+    volumes:
+      - laravel-app-code:/var/www
+    working_dir: /var/www
+    command: sh -c "crond -f -l 8"
+    environment:
+      - PHP_OPCACHE_VALIDATE_TIMESTAMPS=1
+      - DB_PORT=3306
+      - DB_HOST=mariadb
+      - host=localhost
+      - DISABLE_LOGGING=${DISABLE_LOGGING:-false}
+
+  mariadb:
+    image: yobasystems/alpine-mariadb:10.6.11
+    ports:
+      - 3306:3306
+    environment:
+      # Local throwaway database from the Toolshop compose file; never reuse these values elsewhere.
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: user
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: toolshop
+
+volumes:
+  laravel-app-code:

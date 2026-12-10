@@ -1,0 +1,209 @@
+import { test as base, type APIRequestContext, type APIResponse } from '@playwright/test';
+import { BrandClient } from '../api/BrandClient';
+import { CartClient } from '../api/CartClient';
+import { ProductClient } from '../api/ProductClient';
+import type { Brand, TestUser } from '../api/types';
+import { UserClient } from '../api/UserClient';
+import { env } from '../config/env';
+import { buildBrand } from '../data/brand';
+import { buildUser } from '../data/user';
+import { AccountPage } from '../pages/AccountPage';
+import { AdminDashboardPage } from '../pages/AdminDashboardPage';
+import { CartPage } from '../pages/CartPage';
+import { HomePage } from '../pages/HomePage';
+import { LoginPage } from '../pages/LoginPage';
+import { ProductPage } from '../pages/ProductPage';
+
+export type Role = 'guest' | 'customer' | 'admin';
+
+interface Options {
+  /** Who the browser is signed in as. Default: customer. Switch per file or describe: test.use({ role: 'guest' }). */
+  role: Role;
+}
+
+interface Api {
+  /** API_URL context with JSON headers. The built-in `request` uses the project's baseURL (the UI in e2e), so clients use this. */
+  apiContext: APIRequestContext;
+  userClient: UserClient;
+  /** Fresh admin token for this test. */
+  adminToken: string;
+  /** Customer registered via API for this test only and deleted after it, even if the test fails. */
+  createdUser: TestUser;
+  /** Fresh token of the seeded customer for this test. Never use it for logout or refresh: that would invalidate it. */
+  customerToken: string;
+  brandClient: BrandClient;
+  /** Brand created via API before the test and deleted after it, even if the test fails. */
+  createdBrand: Brand;
+  cleanup: Cleanup;
+}
+
+interface Cleanup {
+  /** Pass every POST /brands response made inside the test: if it created a brand (201), the brand is deleted after the test, even if the test fails. */
+  brand: (createResponse: APIResponse) => void;
+  /** Pass the id of a cart the test created through the UI (`cartPage.cartId()`): it is deleted after the test. */
+  cart: (cartId: string) => void;
+}
+
+/** A product, by its exact name, and how many of it to put in the cart. */
+export interface CartLine {
+  name: string;
+  quantity: number;
+}
+
+interface Shop {
+  productClient: ProductClient;
+  cartClient: CartClient;
+  /**
+   * Creates a cart via API and hands it to this test's browser tab. Call it once, before the first navigation.
+   * The app keeps the cart only in sessionStorage (cart_id, cart_quantity), so they are set before the app starts.
+   * The cart is deleted after the test.
+   */
+  seedCart: (lines: CartLine[]) => Promise<void>;
+}
+
+interface Pages {
+  loginPage: LoginPage;
+  accountPage: AccountPage;
+  adminDashboardPage: AdminDashboardPage;
+  homePage: HomePage;
+  productPage: ProductPage;
+  cartPage: CartPage;
+}
+
+export const test = base.extend<Options & Api & Shop & Pages>({
+  role: ['customer', { option: true }],
+
+  // Signs the browser in by putting a fresh API token where the app keeps it (localStorage 'auth-token').
+  // One token per test: Toolshop tokens expire after 300 s, and a refresh or logout invalidates the token for everyone using it.
+  storageState: async ({ role, userClient }, use) => {
+    if (role === 'guest') {
+      await use({ cookies: [], origins: [] });
+      return;
+    }
+    const token = await userClient.loginAndGetToken(env.users[role]);
+    await use({
+      cookies: [],
+      origins: [
+        { origin: new URL(env.baseUrl).origin, localStorage: [{ name: 'auth-token', value: token }] },
+      ],
+    });
+  },
+
+  apiContext: async ({ playwright }, use) => {
+    const context = await playwright.request.newContext({
+      baseURL: env.apiUrl,
+      // Without Accept: application/json some validation errors come back as a 302 redirect to an HTML page.
+      extraHTTPHeaders: { Accept: 'application/json' },
+    });
+    await use(context);
+    await context.dispose();
+  },
+  userClient: async ({ apiContext }, use) => {
+    await use(new UserClient(apiContext));
+  },
+  adminToken: async ({ userClient }, use) => {
+    await use(await userClient.loginAndGetToken(env.users.admin));
+  },
+  createdUser: async ({ userClient }, use) => {
+    const newUser = buildUser();
+    const user = await userClient.registerAndParse(newUser);
+    await use({ ...user, password: newUser.password });
+    // Fresh admin token at teardown time: the test may have run longer than a token lives.
+    const response = await userClient.delete(user.id, await userClient.loginAndGetToken(env.users.admin));
+    if (response.status() !== 204) {
+      console.warn(
+        `Cleanup: user ${user.id} not deleted (${response.status()}); it still has favorites or orders.`,
+      );
+    }
+  },
+  customerToken: async ({ userClient }, use) => {
+    await use(await userClient.loginAndGetToken(env.users.customer));
+  },
+  brandClient: async ({ apiContext }, use) => {
+    await use(new BrandClient(apiContext));
+  },
+  createdBrand: async ({ brandClient, userClient }, use) => {
+    const brand = await brandClient.createAndParse(buildBrand());
+    await use(brand);
+    // Fresh admin token at teardown time: the test may have run longer than a token lives. 404 is fine: the test may have deleted it.
+    await brandClient.deleteIfExists(brand.id, await userClient.loginAndGetToken(env.users.admin));
+  },
+  cleanup: async ({ brandClient, cartClient, userClient }, use) => {
+    const brandResponses: APIResponse[] = [];
+    const cartIds: string[] = [];
+    await use({
+      brand: (createResponse) => brandResponses.push(createResponse),
+      cart: (cartId) => cartIds.push(cartId),
+    });
+    const created = brandResponses.filter((response) => response.status() === 201);
+    if (created.length > 0) {
+      const ids = await Promise.all(created.map(async (response) => ((await response.json()) as Brand).id));
+      const token = await userClient.loginAndGetToken(env.users.admin);
+      await Promise.all(ids.map((id) => brandClient.deleteIfExists(id, token)));
+    }
+    for (const cartId of cartIds) {
+      const response = await cartClient.delete(cartId);
+      if (response.status() !== 204) {
+        throw new Error(`Cleanup: cart ${cartId} not deleted: ${response.status()}`);
+      }
+    }
+  },
+
+  productClient: async ({ apiContext }, use) => {
+    await use(new ProductClient(apiContext));
+  },
+  cartClient: async ({ apiContext }, use) => {
+    await use(new CartClient(apiContext));
+  },
+  seedCart: async ({ page, productClient, cartClient }, use) => {
+    let cartId: string | undefined;
+    await use(async (lines) => {
+      if (cartId) throw new Error('seedCart: call it once per test; the tab can hold only one cart.');
+      const cart = await cartClient.createAndParse();
+      cartId = cart.id;
+      for (const { name, quantity } of lines) {
+        const product = await productClient.findByName(name);
+        await cartClient.addItemAndParse(cart.id, { product_id: product.id, quantity });
+      }
+      const quantity = lines.reduce((sum, line) => sum + line.quantity, 0);
+      // The script runs before every navigation. A marker makes it write once per tab, so later UI changes stay,
+      // including an emptied cart: the old cart id is never put back after the app removes it.
+      await page.addInitScript(
+        ({ origin, id, total }) => {
+          const marker = 'qa-seeded-cart';
+          if (window.location.origin !== origin || window.sessionStorage.getItem(marker)) return;
+          window.sessionStorage.setItem(marker, id);
+          window.sessionStorage.setItem('cart_id', id);
+          window.sessionStorage.setItem('cart_quantity', String(total));
+        },
+        { origin: new URL(env.baseUrl).origin, id: cart.id, total: quantity },
+      );
+    });
+    if (!cartId) return;
+    const response = await cartClient.delete(cartId);
+    if (response.status() !== 204) {
+      throw new Error(`Cleanup: cart ${cartId} not deleted: ${response.status()}`);
+    }
+  },
+
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
+  },
+  accountPage: async ({ page }, use) => {
+    await use(new AccountPage(page));
+  },
+  adminDashboardPage: async ({ page }, use) => {
+    await use(new AdminDashboardPage(page));
+  },
+  homePage: async ({ page }, use) => {
+    await use(new HomePage(page));
+  },
+  productPage: async ({ page }, use) => {
+    await use(new ProductPage(page));
+  },
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
+  },
+});
+
+export { expect } from '@playwright/test';

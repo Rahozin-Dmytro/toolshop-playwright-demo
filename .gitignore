@@ -1,0 +1,25 @@
+node_modules/
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Saved sessions = live cookies and tokens
+.auth/
+**/storageState*.json
+
+# Network captures (no routeFromHAR fixtures in this project)
+*.har
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright-mcp/
+
+# Claude Code personal files
+.claude/settings.local.json
+CLAUDE.local.md
