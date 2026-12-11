@@ -1,4 +1,5 @@
 import { test as base, type APIRequestContext, type APIResponse } from '@playwright/test';
+import { createPool, type Pool } from 'mysql2/promise';
 import { BrandClient } from '../api/BrandClient';
 import { CartClient } from '../api/CartClient';
 import { CategoryClient } from '../api/CategoryClient';
@@ -10,6 +11,7 @@ import { UserClient } from '../api/UserClient';
 import { env } from '../config/env';
 import { buildBrand } from '../data/brand';
 import { buildUser } from '../data/user';
+import { DbClient } from '../db/DbClient';
 import { AccountPage } from '../pages/AccountPage';
 import { AdminDashboardPage } from '../pages/AdminDashboardPage';
 import { CartPage } from '../pages/CartPage';
@@ -76,6 +78,11 @@ interface Shop {
   seedCart: (lines: CartLine[]) => Promise<void>;
 }
 
+interface Database {
+  /** Read-only DB client (account qa_readonly). Returns what the app stored; it cannot change anything. */
+  db: DbClient;
+}
+
 interface Pages {
   loginPage: LoginPage;
   accountPage: AccountPage;
@@ -88,7 +95,21 @@ interface Pages {
   checkoutPage: CheckoutPage;
 }
 
-export const test = base.extend<Options & Api & Shop & Pages>({
+interface WorkerFixtures {
+  /** One connection pool per worker from env.db, closed when the worker ends. */
+  dbPool: Pool;
+}
+
+export const test = base.extend<Options & Api & Shop & Database & Pages, WorkerFixtures>({
+  dbPool: [
+    async ({}, use) => {
+      const pool = createPool({ ...env.db, connectionLimit: 2 });
+      await use(pool);
+      await pool.end();
+    },
+    { scope: 'worker' },
+  ],
+
   role: ['customer', { option: true }],
 
   // Signs the browser in by putting a fresh API token where the app keeps it (localStorage 'auth-token').
@@ -235,6 +256,10 @@ export const test = base.extend<Options & Api & Shop & Pages>({
     if (response.status() !== 204 && response.status() !== 404) {
       throw new Error(`Cleanup: cart ${cartId} not deleted: ${response.status()}`);
     }
+  },
+
+  db: async ({ dbPool }, use) => {
+    await use(new DbClient(dbPool));
   },
 
   loginPage: async ({ page }, use) => {

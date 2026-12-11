@@ -40,18 +40,19 @@ Eight of the executed High/Medium findings (the full registry has 65, with steps
 
 ## What is inside
 
-| Path                                        | What it shows                                                                                           |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `tests/e2e/cart/cart.spec.ts`               | UI flow built from fixtures, page objects and `test.step`                                               |
-| `tests/e2e/auth/`                           | Negative login in a guest session; access per role; registration with known bugs in `test.fixme`        |
-| `tests/e2e/checkout/`                       | 5 payment methods, guest and sign-in orders, discounts, boundary values of payment and address          |
-| `tests/e2e/catalog/`                        | Search, sort, filters, price slider, category pages; 10 known bugs as `test.fixme`                      |
-| `tests/api/brands/brands.spec.ts`           | API CRUD + auth checks with fixture setup/teardown                                                      |
-| `tests/api/products/products.spec.ts`       | Product list API: price limits, parent category slug                                                    |
-| `src/pages`, `src/components`               | Page Objects and shared UI parts (`HeaderComponent`, `ProductGridComponent`, `CatalogFiltersComponent`) |
-| `src/api`, `src/data`, `src/fixtures`       | Typed API clients, unique test data builders, `test.extend` fixtures                                    |
-| `docs/exploratory.md`, `docs/test-cases.md` | Locator map, API map, bug registry; test cases with a requirement each                                  |
-| `CLAUDE.md`, `AGENTS.md`, `.claude/`        | Rules, skills, reviewer subagent and hooks for the AI agent                                             |
+| Path                                        | What it shows                                                                                                                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tests/e2e/cart/cart.spec.ts`               | UI flow built from fixtures, page objects and `test.step`                                                                                                                |
+| `tests/e2e/auth/`                           | Negative login in a guest session; access per role; registration with known bugs in `test.fixme`                                                                         |
+| `tests/e2e/checkout/`                       | 5 payment methods, guest and sign-in orders, discounts, boundary values of payment and address                                                                           |
+| `tests/e2e/catalog/`                        | Search, sort, filters, price slider, category pages; 10 known bugs as `test.fixme`                                                                                       |
+| `tests/api/brands/brands.spec.ts`           | API CRUD + auth checks with fixture setup/teardown                                                                                                                       |
+| `tests/api/products/products.spec.ts`       | Product list API: price limits, parent category slug                                                                                                                     |
+| `tests/e2e/db/`, `tests/api/db/`, `src/db/` | SQL checks through a read-only account: order amounts stored as shown, JOIN/GROUP BY counts vs the API, bcrypt passwords, card data stored in plain text (TS-029, fixme) |
+| `src/pages`, `src/components`               | Page Objects and shared UI parts (`HeaderComponent`, `ProductGridComponent`, `CatalogFiltersComponent`)                                                                  |
+| `src/api`, `src/data`, `src/fixtures`       | Typed API clients, unique test data builders, `test.extend` fixtures                                                                                                     |
+| `docs/exploratory.md`, `docs/test-cases.md` | Locator map, API map, bug registry; test cases with a requirement each                                                                                                   |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/`        | Rules, skills, reviewer subagent and hooks for the AI agent                                                                                                              |
 
 ## Quick start
 
@@ -75,6 +76,10 @@ change on every reseed, so tests look up products, brands and categories by name
 enough: the API keeps categories and brands with their old ids in its cache for up to 1 h, and every category or brand
 filter then finds nothing.
 
+The read-only DB account is created only when the MariaDB container is first created. A container from before it
+existed needs one rebuild: `docker compose up -d --force-recreate --renew-anon-volumes mariadb`, then `npm run app:up`.
+An existing `.env` also needs the `DB_*` lines from `.env.example`.
+
 One deliberate difference from the stock setup: `docker-compose.yml` points `api.pwnedpasswords.com` at localhost inside
 the API container. Toolshop checks every new password against that external service and occasionally waited 30 s for
 it, which made user registration in test setup hang. With the call failing at once, Laravel skips the check, so the
@@ -91,7 +96,8 @@ breached-password rule is not active here (details in `docs/exploratory.md`).
   [rahozin-dmytro.github.io/toolshop-playwright-demo](https://rahozin-dmytro.github.io/toolshop-playwright-demo/).
 - gitleaks scans the whole git history, not only the last commit.
 - With `CI` set, `retries: 1` only records a trace, and `failOnFlakyTests` turns a pass-on-retry into a red run.
-- No secrets are needed: `.env.example` holds only the public demo accounts that Toolshop seeds locally.
+- No secrets are needed: `.env.example` holds only the public demo accounts that Toolshop seeds locally and the
+  read-only DB account of the local throwaway database.
 - Actions are pinned by commit SHA.
 
 ## Sessions and roles — why there is no storageState file
@@ -142,15 +148,17 @@ ESLint also protects you without Claude: `npm run check` runs locally and in CI.
   permission prompts remain the second line.
 - `.cursorignore` keeps the same files away from Cursor; `.gitignore` keeps them, test results and MCP snapshots out of git.
 - `.env.example` holds only the public demo accounts that Toolshop seeds into its local database.
+- DB checks use `qa_readonly`, a SELECT-only MariaDB account created by `docker/mariadb/01-readonly-user.sql`: a test
+  can read what the app stored but cannot change it.
 
 ## Commands
 
-| Command                                          | What it does                                   |
-| ------------------------------------------------ | ---------------------------------------------- |
-| `npm test`                                       | All projects (`e2e` + `api`)                   |
-| `npm run test:e2e` · `npm run test:api`          | One project                                    |
-| `npm run test:smoke` · `npm run test:regression` | By tag                                         |
-| `npm run test:new -- <file>`                     | A file 3× without retries (proof of stability) |
-| `npm run app:up`                                 | Start Toolshop, seed it, wait until ready      |
-| `npm run check`                                  | ESLint + `tsc --noEmit` + Prettier check       |
-| `npm run report`                                 | Open the last HTML report                      |
+| Command                                                              | What it does                                   |
+| -------------------------------------------------------------------- | ---------------------------------------------- |
+| `npm test`                                                           | All projects (`e2e` + `api`)                   |
+| `npm run test:e2e` · `npm run test:api`                              | One project                                    |
+| `npm run test:smoke` · `npm run test:regression` · `npm run test:db` | By tag                                         |
+| `npm run test:new -- <file>`                                         | A file 3× without retries (proof of stability) |
+| `npm run app:up`                                                     | Start Toolshop, seed it, wait until ready      |
+| `npm run check`                                                      | ESLint + `tsc --noEmit` + Prettier check       |
+| `npm run report`                                                     | Open the last HTML report                      |

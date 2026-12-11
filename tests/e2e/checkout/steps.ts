@@ -1,9 +1,11 @@
 import type { ProductClient } from '../../../src/api/ProductClient';
+import type { Invoice } from '../../../src/api/types';
 import type { UserClient } from '../../../src/api/UserClient';
 import { expect } from '../../../src/fixtures';
 import type { CartLine } from '../../../src/fixtures';
 import type { CartPage } from '../../../src/pages/CartPage';
 import type { CheckoutPage } from '../../../src/pages/CheckoutPage';
+import type { Payment } from '../../../src/data/payment';
 
 // Seeded catalog, in stock. "Pliers" alone is another product: exact names matter.
 export const PRODUCT = 'Combination Pliers';
@@ -55,4 +57,14 @@ export async function proceedAsCustomer(
   await expect(checkoutPage.signedInMessage).toBeVisible();
   await expect(checkoutPage.prefilledStreet).toHaveValue(street);
   await checkoutPage.proceedAsSignedIn();
+}
+
+/** Step 4: pays with the given details and returns the invoice the app created (POST /invoices, 201). */
+export async function payAndPlaceOrder(checkoutPage: CheckoutPage, payment: Payment): Promise<Invoice> {
+  await checkoutPage.choosePayment(payment);
+  await checkoutPage.checkPayment();
+  await expect(checkoutPage.paymentSuccessMessage).toHaveText('Payment was successful');
+  const response = await checkoutPage.placeOrder();
+  expect(response.status()).toBe(201);
+  return (await response.json()) as Invoice;
 }

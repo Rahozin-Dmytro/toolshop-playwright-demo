@@ -65,6 +65,9 @@ services:
       MYSQL_USER: user
       MYSQL_PASSWORD: root
       MYSQL_DATABASE: toolshop
+    # Creates the read-only test account (SELECT only) when the container is first created.
+    volumes:
+      - ./docker/mariadb:/docker-entrypoint-initdb.d:ro
 
 volumes:
   laravel-app-code:
