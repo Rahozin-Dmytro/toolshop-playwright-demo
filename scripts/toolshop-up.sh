@@ -8,7 +8,14 @@ set -euo pipefail
 API_URL="${API_URL:-http://localhost:8091}"
 BASE_URL="${BASE_URL:-http://localhost:4200}"
 
-docker compose up -d
+# The cron container runs the Laravel scheduler as root every minute. Against a database that is not seeded yet the
+# scheduled commands fail and log the error; on a fresh volume root then creates storage/logs/laravel.log with 644,
+# the API (www-data) can no longer write its log, and every request that logs answers 500 with an empty body.
+# So cron stays down until the seed is done, and storage goes back to www-data with the log file already in place:
+# once the file exists, root only appends to it.
+docker compose up -d --scale cron=0
+docker compose exec -T -u root laravel-api sh -c \
+  'touch /var/www/storage/logs/laravel.log && chown -R www-data:www-data /var/www/storage'
 
 # MariaDB takes a while to accept connections after its container starts: retry the seed until it works.
 log="$(mktemp)"
@@ -31,6 +38,8 @@ echo "Database seeded"
 # The API caches categories and brands for 1 h and product lists for 5 min, and a reseed does not flush that cache:
 # without this the UI keeps getting the old ids, and every category or brand filter finds nothing.
 docker compose exec -T laravel-api php artisan cache:clear --no-interaction
+
+docker compose up -d cron
 
 # The UI is an Angular dev server that compiles on start; on a CI runner that can take minutes.
 curl --silent --show-error --fail --output /dev/null --retry 60 --retry-delay 2 --retry-all-errors "$API_URL/status"
