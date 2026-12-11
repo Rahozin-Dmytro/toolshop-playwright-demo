@@ -73,6 +73,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The prebuilt web (nginx) and cron images are published for arm64 only, the runner is amd64:
+      # without emulation nginx exits with "exec format error" and the API port never opens.
+      - name: Set up QEMU for the arm64-only images
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+
       # Every shard gets its own Toolshop: tests change data (users, carts, orders), so shards never share a database.
       # Containers start first, so the Angular dev server compiles while Chromium installs.
       - name: Start Toolshop containers
@@ -90,9 +97,11 @@ jobs:
           cp .env.example .env
           npx playwright test --shard=${{ matrix.shard }}/2
 
-      - name: Toolshop logs
+      - name: Toolshop containers and logs
         if: ${{ failure() }}
-        run: docker compose logs --no-color --tail=200 laravel-api web
+        run: |
+          docker compose ps --all
+          docker compose logs --no-color --tail=200 laravel-api web
 
       # Upload after failures too, but not for runs cancelled by a newer push.
       - name: Upload blob report

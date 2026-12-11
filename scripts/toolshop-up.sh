@@ -37,3 +37,6 @@ curl --silent --show-error --fail --output /dev/null --retry 60 --retry-delay 2 
 echo "API answers at $API_URL"
 curl --silent --show-error --fail --output /dev/null --retry 150 --retry-delay 2 --retry-all-errors "$BASE_URL/"
 echo "UI answers at $BASE_URL"
+
+# A fresh dev server builds every lazy module on its first request (~10 s each): do it now, not in the first tests.
+node scripts/warm-up.mjs

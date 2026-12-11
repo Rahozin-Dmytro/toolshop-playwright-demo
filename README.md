@@ -55,7 +55,8 @@ Eight of the executed High/Medium findings (the full registry has 65, with steps
 
 ## Quick start
 
-Requirements: Docker, Node 22 (`.nvmrc`).
+Requirements: Docker, Node 22 (`.nvmrc`). The Toolshop images are single-architecture (api/ui amd64, web/cron arm64):
+Docker Desktop emulates the other one; on Linux run `docker run --privileged --rm tonistiigi/binfmt --install all` once.
 
 ```bash
 # 1. Start Toolshop (UI :4200, API :8091, MariaDB :3306), seed the DB with retries, wait for the API and the UI
