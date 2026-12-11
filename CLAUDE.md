@@ -10,7 +10,8 @@ Live-app findings (locators, API rules, known bugs): `docs/exploratory.md`.
 
 ## Commands
 
-- App: `docker compose up -d`, then once the DB is up `docker compose exec laravel-api php artisan migrate:fresh --seed` (same command reseeds)
+- App: `npm run app:up` — starts Toolshop in Docker, (re)seeds the DB, clears the API cache, waits for the API and the UI.
+  Never a bare `migrate:fresh --seed`: the API cache keeps the old category and brand ids for up to 1 h, so filters find nothing
 - `npm test` — all projects · `npm run test:e2e` · `npm run test:api` · `npm run test:smoke` · `npm run test:regression`
 - `npm run test:new -- <file>` — run a file 3× without retries (proof of stability)
 - `npm run check` — lint + typecheck + format check (must be green before you finish)
