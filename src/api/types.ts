@@ -113,13 +113,60 @@ export interface PostcodeLookup {
 export type PaymentMethod =
   'bank-transfer' | 'cash-on-delivery' | 'credit-card' | 'buy-now-pay-later' | 'gift-card';
 
+/** `payment_details` as the API takes it, per method: snake_case keys, every value a string (`{}` for cash on delivery). */
+export type PaymentDetails = Record<string, string>;
+
+/** Status of the invoice PDF job (GET /invoices/{number}/download-pdf-status). */
+export type PdfStatus = 'NOT_INITIATED' | 'INITIATED' | 'IN_PROGRESS' | 'COMPLETED';
+
+export type InvoiceStatus =
+  'AWAITING_FULFILLMENT' | 'ON_HOLD' | 'AWAITING_SHIPMENT' | 'SHIPPED' | 'COMPLETED';
+
+/**
+ * Body of POST /invoices (signed-in customer) and PUT /invoices/{id}. The server computes the totals from the cart and
+ * takes the owner from the token; `extra` lets a test send fields the API must ignore (`total`, `user_id`).
+ */
+export interface InvoiceRequest {
+  billing_street: string;
+  billing_city: string;
+  billing_state: string;
+  billing_country: string;
+  billing_postal_code: string;
+  cart_id: string;
+  /** A string, not PaymentMethod: tests also send methods the API must refuse. */
+  payment_method: string;
+  payment_details: PaymentDetails;
+  [extra: string]: string | number | PaymentDetails;
+}
+
+/** Body of POST /payment/check. No auth. */
+export interface PaymentCheckRequest {
+  payment_method: string;
+  payment_details: PaymentDetails;
+}
+
+/** 422 body of /payment/check: `{message, errors}`, keys like `payment_details.cvv` (not the flat FormRequest shape). */
+export interface ValidationError {
+  message: string;
+  errors: Record<string, string[]>;
+}
+
 /** Invoice as returned by POST /invoices, POST /invoices/guest and GET /invoices/{id} (only the fields the tests use). */
 export interface Invoice {
   id: string;
   invoice_number: string;
   /** null for a guest order. */
   user_id: string | null;
+  subtotal: number;
   total: number;
+  /** Present on GET /invoices/{id}. */
+  status?: InvoiceStatus;
   /** Present on GET /invoices/{id}; null if the order was stored without a payment. */
-  payment?: { payment_method: PaymentMethod } | null;
+  payment?: { payment_method: PaymentMethod; payment_details: PaymentDetails } | null;
+}
+
+/** GET /invoices: the caller's invoices (an admin gets all), 15 per page, `total` = how many there are. */
+export interface InvoiceList {
+  data: Invoice[];
+  total: number;
 }

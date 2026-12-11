@@ -4,12 +4,16 @@ import { BrandClient } from '../api/BrandClient';
 import { CartClient } from '../api/CartClient';
 import { CategoryClient } from '../api/CategoryClient';
 import { InvoiceClient } from '../api/InvoiceClient';
+import { PaymentClient } from '../api/PaymentClient';
 import { PostcodeClient } from '../api/PostcodeClient';
 import { ProductClient } from '../api/ProductClient';
-import type { Brand, TestUser } from '../api/types';
+import type { Brand, InvoiceRequest, TestUser } from '../api/types';
 import { UserClient } from '../api/UserClient';
 import { env } from '../config/env';
 import { buildBrand } from '../data/brand';
+import { buildInvoiceRequest, ORDER_PRODUCT, SEEDED_STOCK } from '../data/order';
+import { buildPayment, type Payment } from '../data/payment';
+import { VIENNA_ADDRESS } from '../data/registration';
 import { buildUser } from '../data/user';
 import { DbClient } from '../db/DbClient';
 import { AccountPage } from '../pages/AccountPage';
@@ -48,7 +52,7 @@ interface Api {
 interface Cleanup {
   /** Pass every POST /brands response made inside the test: if it created a brand (201), the brand is deleted after the test, even if the test fails. */
   brand: (createResponse: APIResponse) => void;
-  /** Pass the id of a cart the test created through the UI (`cartPage.cartId()`): it is deleted after the test. */
+  /** Pass the id of a cart the test created (UI: `cartPage.cartId()`; API: `orderRequest`): it is deleted after the test. */
   cart: (cartId: string) => void;
   /**
    * Pass the email of every account the test may create (UI registration) before submitting it: if an account with
@@ -69,7 +73,14 @@ interface Shop {
   categoryClient: CategoryClient;
   cartClient: CartClient;
   invoiceClient: InvoiceClient;
+  paymentClient: PaymentClient;
   postcodeClient: PostcodeClient;
+  /**
+   * Returns a ready POST /invoices body: a fresh cart with 1 × Combination Pliers ($14.15, stock refilled first), billed
+   * to the looked-up Vienna address, paid with `payment` (default: cash on delivery). Call it once per order.
+   * The carts are deleted after the test (`cleanup.cart`): an order placed through the API leaves its cart in place.
+   */
+  orderRequest: (payment?: Payment) => Promise<InvoiceRequest>;
   /**
    * Creates a cart via API and hands it to this test's browser tab. Call it once, before the first navigation.
    * The app keeps the cart only in sessionStorage (cart_id, cart_quantity), so they are set before the app starts.
@@ -223,8 +234,24 @@ export const test = base.extend<Options & Api & Shop & Database & Pages, WorkerF
   invoiceClient: async ({ apiContext }, use) => {
     await use(new InvoiceClient(apiContext));
   },
+  paymentClient: async ({ apiContext }, use) => {
+    await use(new PaymentClient(apiContext));
+  },
   postcodeClient: async ({ apiContext }, use) => {
     await use(new PostcodeClient(apiContext));
+  },
+  orderRequest: async ({ productClient, cartClient, postcodeClient, adminToken, cleanup }, use) => {
+    await use(async (payment = buildPayment('cash-on-delivery')) => {
+      const product = await productClient.findByName(ORDER_PRODUCT);
+      // Orders take stock and the app never checks it: without a refill, repeated runs sell the product out.
+      await productClient.setStockAndParse(product.id, SEEDED_STOCK, adminToken);
+      const cart = await cartClient.createAndParse();
+      cleanup.cart(cart.id);
+      await cartClient.addItemAndParse(cart.id, { product_id: product.id, quantity: 1 });
+      const { country, postalCode, houseNumber } = VIENNA_ADDRESS;
+      const address = await postcodeClient.lookupAndParse(country, postalCode, houseNumber);
+      return buildInvoiceRequest(cart.id, address, payment);
+    });
   },
   seedCart: async ({ page, productClient, cartClient }, use) => {
     let cartId: string | undefined;
