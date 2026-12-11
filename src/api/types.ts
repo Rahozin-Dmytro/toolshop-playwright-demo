@@ -54,12 +54,30 @@ export interface Brand extends NewBrand {
   id: string;
 }
 
+/** Category as listed by GET /categories (only the fields the tests use). */
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  /** null for a root category (Hand Tools, Power Tools, Other). */
+  parent_id: string | null;
+}
+
 /** Product as listed by GET /products and /products/search (only the fields the tests use). */
 export interface Product {
   id: string;
   name: string;
   price: number;
   in_stock: boolean;
+  category: { id: string; name: string; slug: string };
+}
+
+/** Query of GET /products (the filters the tests use). */
+export interface ProductListQuery {
+  /** `price,<min>,<max>`; both limits are included. */
+  between?: string;
+  by_category_slug?: string;
+  page?: number;
 }
 
 /** One page of a product list (9 items per page). */

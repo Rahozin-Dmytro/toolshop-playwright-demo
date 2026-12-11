@@ -1,6 +1,7 @@
 import { test as base, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { BrandClient } from '../api/BrandClient';
 import { CartClient } from '../api/CartClient';
+import { CategoryClient } from '../api/CategoryClient';
 import { InvoiceClient } from '../api/InvoiceClient';
 import { PostcodeClient } from '../api/PostcodeClient';
 import { ProductClient } from '../api/ProductClient';
@@ -12,6 +13,7 @@ import { buildUser } from '../data/user';
 import { AccountPage } from '../pages/AccountPage';
 import { AdminDashboardPage } from '../pages/AdminDashboardPage';
 import { CartPage } from '../pages/CartPage';
+import { CategoryPage } from '../pages/CategoryPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
@@ -62,6 +64,7 @@ export interface CartLine {
 
 interface Shop {
   productClient: ProductClient;
+  categoryClient: CategoryClient;
   cartClient: CartClient;
   invoiceClient: InvoiceClient;
   postcodeClient: PostcodeClient;
@@ -78,6 +81,7 @@ interface Pages {
   accountPage: AccountPage;
   adminDashboardPage: AdminDashboardPage;
   homePage: HomePage;
+  categoryPage: CategoryPage;
   productPage: ProductPage;
   cartPage: CartPage;
   registerPage: RegisterPage;
@@ -189,6 +193,9 @@ export const test = base.extend<Options & Api & Shop & Pages>({
   productClient: async ({ apiContext }, use) => {
     await use(new ProductClient(apiContext));
   },
+  categoryClient: async ({ apiContext }, use) => {
+    await use(new CategoryClient(apiContext));
+  },
   cartClient: async ({ apiContext }, use) => {
     await use(new CartClient(apiContext));
   },
@@ -241,6 +248,9 @@ export const test = base.extend<Options & Api & Shop & Pages>({
   },
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
+  },
+  categoryPage: async ({ page }, use) => {
+    await use(new CategoryPage(page));
   },
   productPage: async ({ page }, use) => {
     await use(new ProductPage(page));

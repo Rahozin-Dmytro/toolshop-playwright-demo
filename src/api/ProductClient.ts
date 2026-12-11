@@ -1,10 +1,18 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
 import { authHeader, parseOk } from './http';
-import type { Product, ProductList } from './types';
+import type { Product, ProductList, ProductListQuery } from './types';
 
 /** /products. Reads need no auth. Product ids are regenerated on every reseed, so look products up by name. */
 export class ProductClient {
   constructor(private readonly request: APIRequestContext) {}
+
+  async list(query: ProductListQuery): Promise<APIResponse> {
+    return this.request.get('/products', { params: { ...query } });
+  }
+
+  async listAndParse(query: ProductListQuery): Promise<ProductList> {
+    return parseOk<ProductList>(await this.list(query), 'List products');
+  }
 
   async search(query: string): Promise<APIResponse> {
     return this.request.get('/products/search', { params: { q: query } });
