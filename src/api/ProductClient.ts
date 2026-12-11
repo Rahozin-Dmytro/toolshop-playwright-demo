@@ -14,6 +14,17 @@ export class ProductClient {
     return parseOk<ProductList>(await this.list(query), 'List products');
   }
 
+  /** Every product of a list, page by page in the order the API returns them. */
+  async listAllPagesAndParse(query: ProductListQuery): Promise<Product[]> {
+    const first = await this.listAndParse({ ...query, page: 1 });
+    const rest = await Promise.all(
+      Array.from({ length: first.last_page - 1 }, (_, index) =>
+        this.listAndParse({ ...query, page: index + 2 }),
+      ),
+    );
+    return [first, ...rest].flatMap((page) => page.data);
+  }
+
   async search(query: string): Promise<APIResponse> {
     return this.request.get('/products/search', { params: { q: query } });
   }
