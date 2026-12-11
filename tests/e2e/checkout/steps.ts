@@ -5,8 +5,6 @@ import type { CartLine } from '../../../src/fixtures';
 import type { CartPage } from '../../../src/pages/CartPage';
 import type { CheckoutPage } from '../../../src/pages/CheckoutPage';
 
-/** Shared checkout steps for the specs in this folder. */
-
 // Seeded catalog, in stock. "Pliers" alone is another product: exact names matter.
 export const PRODUCT = 'Combination Pliers';
 export const CART: CartLine[] = [{ name: PRODUCT, quantity: 1 }];
@@ -45,8 +43,7 @@ export async function profileStreet(userClient: UserClient, token: string): Prom
 }
 
 /**
- * Steps 1-2 as the signed-in customer. Step 3 is entered only after the app has filled it from the profile: entered
- * earlier, it fetches the profile again, and that late answer overwrites the typed address (the lookup then never runs).
+ * Steps 1-2 as the signed-in customer, then waits until step 3 is prefilled from the profile (see CheckoutPage.prefilledStreet).
  */
 export async function proceedAsCustomer(
   cartPage: CartPage,

@@ -138,8 +138,14 @@ jobs:
           path: all-blob-reports
           merge-multiple: true
 
-      - name: Merge into one HTML report
-        run: npx playwright merge-reports --reporter html ./all-blob-reports
+      - name: Merge into one HTML report and a JSON summary
+        run: npx playwright merge-reports --reporter html,json ./all-blob-reports
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+
+      # Totals and failed tests on the run's page, without downloading the report.
+      - name: Write the job summary
+        run: node scripts/ci-summary.mjs results.json
 
       - name: Upload HTML report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -147,3 +153,28 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+      # Only main is published: the README links to the latest report of main.
+      - name: Prepare the report for GitHub Pages
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: playwright-report/
+
+  publish-report:
+    name: Publish report to GitHub Pages
+    needs: report
+    if: ${{ !cancelled() && needs.report.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job may deploy Pages; every other job keeps the read-only default above.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

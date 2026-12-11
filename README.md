@@ -86,7 +86,9 @@ breached-password rule is not active here (details in `docs/exploratory.md`).
 
 - `npm run check` goes first, so a lint or type error fails the run before Docker and browsers start.
 - Tests run in 2 shards. Each shard starts its own Toolshop in Docker: tests change data, so shards never share a database.
-- Blob reports are merged into one HTML report (artifact `playwright-report`, kept 14 days).
+- Blob reports are merged into one HTML report: artifact `playwright-report` of every run (kept 14 days), totals
+  and failed tests on the run's summary page, and the report of the latest `main` run on GitHub Pages:
+  [rahozin-dmytro.github.io/toolshop-playwright-demo](https://rahozin-dmytro.github.io/toolshop-playwright-demo/).
 - gitleaks scans the whole git history, not only the last commit.
 - With `CI` set, `retries: 1` only records a trace, and `failOnFlakyTests` turns a pass-on-retry into a red run.
 - No secrets are needed: `.env.example` holds only the public demo accounts that Toolshop seeds locally.

@@ -143,7 +143,7 @@ export const test = base.extend<Options & Api & Shop & Pages>({
   createdBrand: async ({ brandClient, userClient }, use) => {
     const brand = await brandClient.createAndParse(buildBrand());
     await use(brand);
-    // Fresh admin token at teardown time: the test may have run longer than a token lives. 404 is fine: the test may have deleted it.
+    // 404 is fine: the test may have deleted it.
     await brandClient.deleteIfExists(brand.id, await userClient.loginAndGetToken(env.users.admin));
   },
   cleanup: async ({ brandClient, cartClient, userClient }, use) => {

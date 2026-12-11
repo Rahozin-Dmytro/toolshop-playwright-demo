@@ -1,6 +1,5 @@
 import { expect, test } from '../../../src/fixtures';
 
-// The `role` fixture signs the browser in before the test (default: customer); switch it with test.use({ role }).
 test.describe('Access by role', () => {
   test.describe('as a guest', () => {
     test.use({ role: 'guest' });

@@ -16,7 +16,6 @@ export interface GuestDetails {
  * All steps are in the DOM at once; inactive ones are hidden, so role locators find only the active step.
  */
 export class CheckoutPage {
-  // Step 2: sign in or continue as a guest.
   /** "Hello <first> <last>, you are already logged in. You can proceed to checkout." */
   readonly signedInMessage: Locator;
   readonly proceedSignedInButton: Locator;
@@ -36,7 +35,6 @@ export class CheckoutPage {
   readonly guestContinuation: Locator;
   readonly proceedGuestButton: Locator;
 
-  // Step 3: billing address.
   readonly billingAddress: AddressFormComponent;
   /**
    * Street of step 3, found while the step is still hidden. A signed-in customer's step 3 is filled from the profile
@@ -48,7 +46,6 @@ export class CheckoutPage {
   /** Lookup failure on step 3, e.g. "The postal code format is not valid for the selected country." */
   readonly postcodeLookupError: Locator;
 
-  // Step 4: payment.
   readonly paymentMethod: Locator;
   readonly bankName: Locator;
   readonly accountName: Locator;

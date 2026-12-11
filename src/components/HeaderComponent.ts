@@ -1,6 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
 
-/** Top navigation shown on every page. */
 export class HeaderComponent {
   /** Guest only. */
   readonly signInLink: Locator;
