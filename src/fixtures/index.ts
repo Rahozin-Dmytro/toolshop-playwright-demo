@@ -1,6 +1,9 @@
 import { test as base, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { BrandClient } from '../api/BrandClient';
 import { CartClient } from '../api/CartClient';
+import { CategoryClient } from '../api/CategoryClient';
+import { InvoiceClient } from '../api/InvoiceClient';
+import { PostcodeClient } from '../api/PostcodeClient';
 import { ProductClient } from '../api/ProductClient';
 import type { Brand, TestUser } from '../api/types';
 import { UserClient } from '../api/UserClient';
@@ -10,9 +13,12 @@ import { buildUser } from '../data/user';
 import { AccountPage } from '../pages/AccountPage';
 import { AdminDashboardPage } from '../pages/AdminDashboardPage';
 import { CartPage } from '../pages/CartPage';
+import { CategoryPage } from '../pages/CategoryPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
 import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { ProductPage } from '../pages/ProductPage';
+import { RegisterPage } from '../pages/RegisterPage';
 
 export type Role = 'guest' | 'customer' | 'admin';
 
@@ -42,6 +48,12 @@ interface Cleanup {
   brand: (createResponse: APIResponse) => void;
   /** Pass the id of a cart the test created through the UI (`cartPage.cartId()`): it is deleted after the test. */
   cart: (cartId: string) => void;
+  /**
+   * Pass the email of every account the test may create (UI registration) before submitting it: if an account with
+   * that email exists after the test, it is deleted, even if the test fails. Found by email because after a successful
+   * registration the app reloads the page and the browser drops the response body with the new id.
+   */
+  user: (email: string) => void;
 }
 
 /** A product, by its exact name, and how many of it to put in the cart. */
@@ -52,11 +64,14 @@ export interface CartLine {
 
 interface Shop {
   productClient: ProductClient;
+  categoryClient: CategoryClient;
   cartClient: CartClient;
+  invoiceClient: InvoiceClient;
+  postcodeClient: PostcodeClient;
   /**
    * Creates a cart via API and hands it to this test's browser tab. Call it once, before the first navigation.
    * The app keeps the cart only in sessionStorage (cart_id, cart_quantity), so they are set before the app starts.
-   * The cart is deleted after the test.
+   * The cart is deleted after the test, unless the test placed an order: the app deletes the cart itself then.
    */
   seedCart: (lines: CartLine[]) => Promise<void>;
 }
@@ -66,8 +81,11 @@ interface Pages {
   accountPage: AccountPage;
   adminDashboardPage: AdminDashboardPage;
   homePage: HomePage;
+  categoryPage: CategoryPage;
   productPage: ProductPage;
   cartPage: CartPage;
+  registerPage: RegisterPage;
+  checkoutPage: CheckoutPage;
 }
 
 export const test = base.extend<Options & Api & Shop & Pages>({
@@ -125,35 +143,67 @@ export const test = base.extend<Options & Api & Shop & Pages>({
   createdBrand: async ({ brandClient, userClient }, use) => {
     const brand = await brandClient.createAndParse(buildBrand());
     await use(brand);
-    // Fresh admin token at teardown time: the test may have run longer than a token lives. 404 is fine: the test may have deleted it.
+    // 404 is fine: the test may have deleted it.
     await brandClient.deleteIfExists(brand.id, await userClient.loginAndGetToken(env.users.admin));
   },
   cleanup: async ({ brandClient, cartClient, userClient }, use) => {
     const brandResponses: APIResponse[] = [];
     const cartIds: string[] = [];
+    const userEmails: string[] = [];
     await use({
       brand: (createResponse) => brandResponses.push(createResponse),
       cart: (cartId) => cartIds.push(cartId),
+      user: (email) => userEmails.push(email),
     });
+    // Every group runs even if an earlier one fails; all failures are reported together at the end.
+    const failures: string[] = [];
+    const attempt = async (what: string, work: () => Promise<void>): Promise<void> => {
+      try {
+        await work();
+      } catch (error) {
+        failures.push(`${what}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    };
+    for (const email of userEmails) {
+      await attempt(`user ${email}`, async () => {
+        const token = await userClient.loginAndGetToken(env.users.admin);
+        const user = await userClient.findByEmail(email, token);
+        if (!user) return;
+        const response = await userClient.delete(user.id, token);
+        if (response.status() !== 204) throw new Error(`not deleted: ${response.status()}`);
+      });
+    }
     const created = brandResponses.filter((response) => response.status() === 201);
     if (created.length > 0) {
-      const ids = await Promise.all(created.map(async (response) => ((await response.json()) as Brand).id));
-      const token = await userClient.loginAndGetToken(env.users.admin);
-      await Promise.all(ids.map((id) => brandClient.deleteIfExists(id, token)));
+      await attempt('brands', async () => {
+        const ids = await Promise.all(created.map(async (response) => ((await response.json()) as Brand).id));
+        const token = await userClient.loginAndGetToken(env.users.admin);
+        await Promise.all(ids.map((id) => brandClient.deleteIfExists(id, token)));
+      });
     }
     for (const cartId of cartIds) {
-      const response = await cartClient.delete(cartId);
-      if (response.status() !== 204) {
-        throw new Error(`Cleanup: cart ${cartId} not deleted: ${response.status()}`);
-      }
+      await attempt(`cart ${cartId}`, async () => {
+        const response = await cartClient.delete(cartId);
+        if (response.status() !== 204) throw new Error(`not deleted: ${response.status()}`);
+      });
     }
+    if (failures.length > 0) throw new Error(`Cleanup failed — ${failures.join('; ')}`);
   },
 
   productClient: async ({ apiContext }, use) => {
     await use(new ProductClient(apiContext));
   },
+  categoryClient: async ({ apiContext }, use) => {
+    await use(new CategoryClient(apiContext));
+  },
   cartClient: async ({ apiContext }, use) => {
     await use(new CartClient(apiContext));
+  },
+  invoiceClient: async ({ apiContext }, use) => {
+    await use(new InvoiceClient(apiContext));
+  },
+  postcodeClient: async ({ apiContext }, use) => {
+    await use(new PostcodeClient(apiContext));
   },
   seedCart: async ({ page, productClient, cartClient }, use) => {
     let cartId: string | undefined;
@@ -181,7 +231,8 @@ export const test = base.extend<Options & Api & Shop & Pages>({
     });
     if (!cartId) return;
     const response = await cartClient.delete(cartId);
-    if (response.status() !== 204) {
+    // 404: the test placed an order, and the app deleted the cart after it.
+    if (response.status() !== 204 && response.status() !== 404) {
       throw new Error(`Cleanup: cart ${cartId} not deleted: ${response.status()}`);
     }
   },
@@ -198,12 +249,31 @@ export const test = base.extend<Options & Api & Shop & Pages>({
   homePage: async ({ page }, use) => {
     await use(new HomePage(page));
   },
+  categoryPage: async ({ page }, use) => {
+    await use(new CategoryPage(page));
+  },
   productPage: async ({ page }, use) => {
     await use(new ProductPage(page));
   },
   cartPage: async ({ page }, use) => {
     await use(new CartPage(page));
   },
+  registerPage: async ({ page }, use) => {
+    await use(new RegisterPage(page));
+  },
+  checkoutPage: async ({ page }, use) => {
+    await use(new CheckoutPage(page));
+  },
 });
+
+/** Links a test to its case in docs/test-cases.md; shown in the HTML report. */
+export function testCase(id: string): { type: string; description: string } {
+  return { type: 'test case', description: `${id} — docs/test-cases.md` };
+}
+
+/** Links a test of a known app bug to the bug registry; the test asserts the correct behaviour and stays `fixme` until the fix. */
+export function knownBug(id: string): { type: string; description: string } {
+  return { type: 'issue', description: `${id} — docs/exploratory.md §6` };
+}
 
 export { expect } from '@playwright/test';

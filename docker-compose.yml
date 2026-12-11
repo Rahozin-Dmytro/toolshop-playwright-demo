@@ -1,7 +1,10 @@
 # Toolshop (https://github.com/testsmith-io/practice-software-testing), prebuilt images.
-# Start:  docker compose up -d && docker compose exec laravel-api php artisan migrate:fresh --seed
+# Start:  npm run app:up (scripts/toolshop-up.sh: starts the containers, seeds the DB, clears the API cache).
 # Buggy version: SPRINT=sprint5-with-bugs. The API code lives in the laravel-app-code volume, so switch versions
 # with `docker compose down -v` first; otherwise the old API code stays in the volume.
+# The images are single-architecture: api and ui are published for amd64 only, web and cron for arm64 only.
+# Docker Desktop (Mac, Windows) emulates the other one; on Linux register QEMU first
+# (CI: docker/setup-qemu-action; locally: docker run --privileged --rm tonistiigi/binfmt --install all).
 name: pst
 
 services:

@@ -12,7 +12,7 @@ test.describe('Cart', () => {
       await test.step('Open the product from the catalog', async () => {
         await homePage.open();
         await homePage.search(COMBINATION_PLIERS);
-        await homePage.openProduct(COMBINATION_PLIERS);
+        await homePage.products.openProduct(COMBINATION_PLIERS);
         await expect(productPage.productName).toHaveText(COMBINATION_PLIERS);
       });
 

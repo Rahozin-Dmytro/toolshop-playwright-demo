@@ -9,9 +9,8 @@ export default defineConfig({
   retries: env.ci ? 1 : 0,
   failOnFlakyTests: env.ci,
   workers: env.ci ? 2 : undefined,
-  reporter: env.ci
-    ? [['html', { open: 'never' }], ['github'], ['list']]
-    : [['html', { open: 'never' }], ['list']],
+  // CI runs in shards: each writes a blob report, and the workflow merges them into one HTML report.
+  reporter: env.ci ? [['blob'], ['github'], ['list']] : [['html', { open: 'never' }], ['list']],
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {

@@ -7,6 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "app:up": "bash scripts/toolshop-up.sh",
     "test": "playwright test",
     "test:e2e": "playwright test --project=e2e",
     "test:api": "playwright test --project=api",

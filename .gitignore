@@ -17,6 +17,7 @@ node_modules/
 test-results/
 playwright-report/
 blob-report/
+all-blob-reports/
 playwright/.cache/
 .playwright-mcp/
 
