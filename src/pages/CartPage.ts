@@ -8,19 +8,35 @@ export class CartPage {
   readonly toast: ToastComponent;
   readonly rows: Locator;
   readonly cartTotal: Locator;
+  /** Shown only when a discount applies: the sum before discounts. */
+  readonly subtotal: Locator;
+  /** "- $x.xx", shown only when the cart has a rental and a product (15%). */
+  readonly discount: Locator;
+  /** "- $x.xx", shown only when more than half of the units have CO₂ rating A or B (5%). */
+  readonly ecoDiscount: Locator;
   /** Shown after the last item is removed; a tab that never had a cart shows nothing instead. */
   readonly emptyCartMessage: Locator;
+  /** Leads to checkout step 2; every step has a button with the same name, so it is located by test id. */
+  readonly proceedButton: Locator;
 
   constructor(private readonly page: Page) {
     this.header = new HeaderComponent(page);
     this.toast = new ToastComponent(page);
     this.rows = page.getByRole('row');
     this.cartTotal = page.getByTestId('cart-total');
+    this.subtotal = page.getByTestId('cart-subtotal');
+    this.discount = page.getByTestId('cart-discount');
+    this.ecoDiscount = page.getByTestId('cart-eco-discount');
     this.emptyCartMessage = page.getByText('The cart is empty. Nothing to display.');
+    this.proceedButton = page.getByTestId('proceed-1');
   }
 
   async open(): Promise<void> {
     await this.page.goto('/checkout');
+  }
+
+  async proceedToCheckout(): Promise<void> {
+    await this.proceedButton.click();
   }
 
   /** Each row's quantity input has a hidden label "Quantity for <product name>". */

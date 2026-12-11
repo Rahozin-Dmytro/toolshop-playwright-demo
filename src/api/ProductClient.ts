@@ -1,5 +1,5 @@
 import type { APIRequestContext, APIResponse } from '@playwright/test';
-import { parseOk } from './http';
+import { authHeader, parseOk } from './http';
 import type { Product, ProductList } from './types';
 
 /** /products. Reads need no auth. Product ids are regenerated on every reseed, so look products up by name. */
@@ -8,6 +8,18 @@ export class ProductClient {
 
   async search(query: string): Promise<APIResponse> {
     return this.request.get('/products/search', { params: { q: query } });
+  }
+
+  /**
+   * Sets the stock the way the admin product form does (PUT is partial). Orders take products from stock without any
+   * check, so tests that place orders refill what they use.
+   */
+  async setStock(id: string, stock: number, token: string | undefined): Promise<APIResponse> {
+    return this.request.put(`/products/${id}`, { data: { stock }, headers: authHeader(token) });
+  }
+
+  async setStockAndParse(id: string, stock: number, token: string): Promise<void> {
+    await parseOk<{ success: boolean }>(await this.setStock(id, stock, token), `Set stock of product ${id}`);
   }
 
   /** The single product with exactly this name; throws if there is none or more than one. */

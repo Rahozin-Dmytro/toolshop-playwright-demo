@@ -9,16 +9,19 @@ type-check before the agent may finish.
 
 ## What is inside
 
-| Path                                  | What it shows                                                            |
-| ------------------------------------- | ------------------------------------------------------------------------ |
-| `tests/e2e/cart/cart.spec.ts`         | UI flow built from fixtures, page objects and `test.step`                |
-| `tests/e2e/auth/login.spec.ts`        | Negative login cases in a clean (guest) session                          |
-| `tests/e2e/auth/access.spec.ts`       | Access per role through the `role` fixture                               |
-| `tests/api/brands/brands.spec.ts`     | API CRUD + auth checks with fixture setup/teardown                       |
-| `src/pages`, `src/components`         | Page Objects (`HomePage`) and shared UI parts (`HeaderComponent`)        |
-| `src/api`, `src/data`, `src/fixtures` | Typed API clients, unique test data builders, `test.extend` fixtures     |
-| `docs/exploratory.md`                 | Exploratory session: locator map, API map, bug registry, spec-vs-reality |
-| `CLAUDE.md`, `AGENTS.md`, `.claude/`  | Rules, skills, reviewer subagent and hooks for the AI agent              |
+| Path                                  | What it shows                                                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `tests/e2e/cart/cart.spec.ts`         | UI flow built from fixtures, page objects and `test.step`                                                            |
+| `tests/e2e/auth/login.spec.ts`        | Negative login cases in a clean (guest) session                                                                      |
+| `tests/e2e/auth/access.spec.ts`       | Access per role through the `role` fixture                                                                           |
+| `tests/e2e/auth/register.spec.ts`     | Registration: validation, API rules, known bugs kept in `test.fixme`                                                 |
+| `tests/e2e/checkout/`                 | Checkout: 5 payment methods, guest and sign-in orders, discounts, boundary values of every payment and address field |
+| `tests/api/brands/brands.spec.ts`     | API CRUD + auth checks with fixture setup/teardown                                                                   |
+| `src/pages`, `src/components`         | Page Objects (`HomePage`) and shared UI parts (`HeaderComponent`)                                                    |
+| `src/api`, `src/data`, `src/fixtures` | Typed API clients, unique test data builders, `test.extend` fixtures                                                 |
+| `docs/exploratory.md`                 | Exploratory session: locator map, API map, bug registry, spec-vs-reality                                             |
+| `docs/test-cases.md`                  | Test cases with ids, requirement per case, traced to tests by annotation                                             |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/`  | Rules, skills, reviewer subagent and hooks for the AI agent                                                          |
 
 ## Quick start
 

@@ -34,6 +34,8 @@ export interface User {
   first_name: string;
   last_name: string;
   email: string;
+  /** Present on GET /users/me; fields the registration did not save are null. */
+  address?: Address;
 }
 
 /** User created for one test: the API record plus the password needed to log in. */
@@ -78,4 +80,28 @@ export interface CartItem {
   product_id: string;
   /** 1..99 */
   quantity: number;
+}
+
+/** GET /postcode-lookup result. The local driver is a seeded fake: the same country + postcode always gives the same address. */
+export interface PostcodeLookup {
+  street: string;
+  house_number: string;
+  city: string;
+  state: string;
+  country: string;
+  postcode: string;
+}
+
+export type PaymentMethod =
+  'bank-transfer' | 'cash-on-delivery' | 'credit-card' | 'buy-now-pay-later' | 'gift-card';
+
+/** Invoice as returned by POST /invoices, POST /invoices/guest and GET /invoices/{id} (only the fields the tests use). */
+export interface Invoice {
+  id: string;
+  invoice_number: string;
+  /** null for a guest order. */
+  user_id: string | null;
+  total: number;
+  /** Present on GET /invoices/{id}; null if the order was stored without a payment. */
+  payment?: { payment_method: PaymentMethod } | null;
 }
