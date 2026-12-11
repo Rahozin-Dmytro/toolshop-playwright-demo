@@ -69,6 +69,8 @@ export interface Product {
   name: string;
   price: number;
   in_stock: boolean;
+  /** A (most environmentally friendly) … E; the seed has no A. */
+  co2_rating: string;
   category: { id: string; name: string; slug: string };
 }
 
@@ -77,6 +79,10 @@ export interface ProductListQuery {
   /** `price,<min>,<max>`; both limits are included. */
   between?: string;
   by_category_slug?: string;
+  /** Matches anywhere in the product name. */
+  q?: string;
+  /** `<column>,<asc|desc>`; documented columns: name, price (the UI also sorts by co2_rating). */
+  sort?: string;
   page?: number;
 }
 

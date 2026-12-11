@@ -1,4 +1,18 @@
-import { expect, test, testCase } from '../../../src/fixtures';
+import { expect, knownBug, test, testCase } from '../../../src/fixtures';
+
+/** Non-rental products of the seed; no test adds or deletes products. */
+const SEEDED_PRODUCTS = 50;
+
+const CO2_SORTS = [
+  { direction: 'asc', label: 'A to E', first: 'B', order: (a: string, b: string) => a.localeCompare(b) },
+  { direction: 'desc', label: 'E to A', first: 'E', order: (a: string, b: string) => b.localeCompare(a) },
+];
+
+/** The API documents sorting by name and price; the UI adds co2_rating. Anything else should be refused. */
+const UNSUPPORTED_SORTS = [
+  { sort: 'stock,asc', column: 'the hidden stock column', bug: 'TS-061' },
+  { sort: 'foo,asc', column: 'an unknown column', bug: 'TS-006' },
+];
 
 test.describe('Products API', { tag: ['@api'] }, () => {
   test(
@@ -33,6 +47,80 @@ test.describe('Products API', { tag: ['@api'] }, () => {
         'Sander',
         'Sander',
         'Saw',
+      ]);
+    },
+  );
+
+  for (const { direction, label, first, order } of CO2_SORTS) {
+    test(
+      `should list every product once in CO₂ rating order ${label} when the list is sorted by CO₂ rating`,
+      { tag: ['@regression'], annotation: testCase('CAT-17') },
+      async ({ productClient }) => {
+        const products = await test.step(`List all pages sorted by co2_rating,${direction}`, () =>
+          productClient.listAllPagesAndParse({ sort: `co2_rating,${direction}` }));
+
+        const ratings = products.map((product) => product.co2_rating);
+        expect(products).toHaveLength(SEEDED_PRODUCTS);
+        expect(new Set(products.map((product) => product.name)).size).toBe(SEEDED_PRODUCTS);
+        expect(ratings[0]).toBe(first);
+        expect(ratings).toEqual([...ratings].sort(order));
+      },
+    );
+  }
+
+  test(
+    'should return an empty page with the same total when a page after the last one is requested',
+    { tag: ['@regression'], annotation: testCase('CAT-40') },
+    async ({ productClient }) => {
+      const firstPage = await productClient.listAndParse({ page: 1 });
+      expect(firstPage.data).toHaveLength(9);
+
+      const beyond = await test.step('Request the page after the last one', () =>
+        productClient.listAndParse({ page: firstPage.last_page + 1 }));
+
+      expect(beyond.data).toEqual([]);
+      expect(beyond.total).toBe(firstPage.total);
+    },
+  );
+
+  test.fixme(
+    'should match the underscore literally when the search text contains one',
+    { tag: ['@regression'], annotation: [testCase('CAT-41'), knownBug('TS-059')] },
+    async ({ productClient }) => {
+      const plain = await productClient.listAndParse({ q: 'pliers' });
+      expect(plain.total).toBe(4);
+
+      const wildcard = await test.step('List products matching pl_ers', () =>
+        productClient.listAndParse({ q: 'pl_ers' }));
+
+      expect(wildcard.total).toBe(0);
+    },
+  );
+
+  for (const { sort, column, bug } of UNSUPPORTED_SORTS) {
+    test.fixme(
+      `should refuse the list when it is sorted by ${column}`,
+      { tag: ['@regression'], annotation: [testCase('CAT-42'), knownBug(bug)] },
+      async ({ productClient }) => {
+        const response = await test.step(`List products sorted by ${sort}`, () =>
+          productClient.list({ sort }));
+
+        expect(response.status()).toBe(422);
+        expect(await response.json()).toHaveProperty('sort');
+      },
+    );
+  }
+
+  test.fixme(
+    'should return the storage solutions when the list is filtered by the kebab-case slug',
+    { tag: ['@regression'], annotation: [testCase('CAT-43'), knownBug('TS-063')] },
+    async ({ productClient }) => {
+      const list = await test.step('List products of the storage-solutions category', () =>
+        productClient.listAndParse({ by_category_slug: 'storage-solutions' }));
+
+      expect(list.data.map((product) => product.name).sort()).toEqual([
+        'Drawer Tool Cabinet',
+        'Tool Cabinet',
       ]);
     },
   );
