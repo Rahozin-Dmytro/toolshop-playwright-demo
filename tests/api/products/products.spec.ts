@@ -53,7 +53,7 @@ test.describe('Products API', { tag: ['@api'] }, () => {
 
   for (const { direction, label, first, order } of CO2_SORTS) {
     test(
-      `should list every product once in CO₂ rating order ${label} when the list is sorted by CO₂ rating`,
+      `should order the products by CO₂ rating ${label} when the list is sorted by CO₂ rating`,
       { tag: ['@regression'], annotation: testCase('CAT-17') },
       async ({ productClient }) => {
         const products = await test.step(`List all pages sorted by co2_rating,${direction}`, () =>
@@ -61,12 +61,23 @@ test.describe('Products API', { tag: ['@api'] }, () => {
 
         const ratings = products.map((product) => product.co2_rating);
         expect(products).toHaveLength(SEEDED_PRODUCTS);
-        expect(new Set(products.map((product) => product.name)).size).toBe(SEEDED_PRODUCTS);
         expect(ratings[0]).toBe(first);
         expect(ratings).toEqual([...ratings].sort(order));
       },
     );
   }
+
+  test.fixme(
+    'should list every product exactly once across the pages when the list is sorted by CO₂ rating',
+    { tag: ['@regression'], annotation: [testCase('CAT-44'), knownBug('TS-067')] },
+    async ({ productClient }) => {
+      const products = await test.step('List all pages sorted by co2_rating,desc', () =>
+        productClient.listAllPagesAndParse({ sort: 'co2_rating,desc' }));
+
+      expect(products).toHaveLength(SEEDED_PRODUCTS);
+      expect(new Set(products.map((product) => product.name)).size).toBe(SEEDED_PRODUCTS);
+    },
+  );
 
   test(
     'should return an empty page with the same total when a page after the last one is requested',

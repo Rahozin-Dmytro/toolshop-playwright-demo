@@ -18,14 +18,14 @@ type-check before the agent may finish.
 - [`docs/exploratory.md`](docs/exploratory.md) §6 — bug registry from exploratory work on the live app.
 - [`CLAUDE.md`](CLAUDE.md) and [`.claude/`](.claude) — the AI layer: rules, skills, reviewer subagent, hooks.
 
-In numbers: 133 tests in 13 files (`npx playwright test --list`); 18 of them are `test.fixme` that keep the correct
-expectation for a known app bug; the registry holds 66 bugs, 6 High and 28 Medium.
+In numbers: 168 tests in 17 files (`npx playwright test --list`); 34 of them are `test.fixme` that keep the correct
+expectation for a known app bug; the registry holds 67 bugs, 6 High and 29 Medium.
 
 ## Bugs found
 
-Eight of the executed High/Medium findings (the full registry has 65, with steps and expected results:
-[`docs/exploratory.md` §6](docs/exploratory.md)). UI bugs that a test covers stay in `test.fixme` with the bug id
-(here TS-024, TS-051, TS-058); the API findings are in the registry only, until the API test week.
+Eight of the executed High/Medium findings (the full registry has 67, with steps and expected results:
+[`docs/exploratory.md` §6](docs/exploratory.md)). Bugs that a test covers stay in `test.fixme` with the bug id
+(here TS-024, TS-029, TS-031, TS-036, TS-051, TS-058).
 
 | ID     | Area         | What happens                                                                                            |
 | ------ | ------------ | ------------------------------------------------------------------------------------------------------- |
