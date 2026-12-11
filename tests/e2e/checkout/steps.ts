@@ -5,13 +5,12 @@ import { expect } from '../../../src/fixtures';
 import type { CartLine } from '../../../src/fixtures';
 import type { CartPage } from '../../../src/pages/CartPage';
 import type { CheckoutPage } from '../../../src/pages/CheckoutPage';
+import { ORDER_PRODUCT, ORDER_TOTAL, SEEDED_STOCK } from '../../../src/data/order';
 import type { Payment } from '../../../src/data/payment';
 
-// Seeded catalog, in stock. "Pliers" alone is another product: exact names matter.
-export const PRODUCT = 'Combination Pliers';
+export const PRODUCT = ORDER_PRODUCT;
 export const CART: CartLine[] = [{ name: PRODUCT, quantity: 1 }];
-export const CART_TOTAL = 14.15;
-const SEEDED_STOCK = 25;
+export const CART_TOTAL = ORDER_TOTAL;
 
 /** Step 1: the seeded cart is shown with its total, then the wizard moves on to step 2. */
 export async function openCartAndProceed(cartPage: CartPage, total = `$${CART_TOTAL}`): Promise<void> {

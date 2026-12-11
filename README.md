@@ -19,7 +19,7 @@ type-check before the agent may finish.
 - [`CLAUDE.md`](CLAUDE.md) and [`.claude/`](.claude) — the AI layer: rules, skills, reviewer subagent, hooks.
 
 In numbers: 133 tests in 13 files (`npx playwright test --list`); 18 of them are `test.fixme` that keep the correct
-expectation for a known app bug; the registry holds 65 bugs, 6 High and 28 Medium.
+expectation for a known app bug; the registry holds 66 bugs, 6 High and 28 Medium.
 
 ## Bugs found
 

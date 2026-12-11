@@ -157,4 +157,19 @@ test.describe('Catalog search', () => {
       await expect(homePage.products.numberedButton(5)).toBeVisible();
     },
   );
+
+  test.fixme(
+    'should not list rentals when a rental product is searched',
+    { tag: ['@regression'], annotation: [testCase('CAT-39'), knownBug('TS-066')] },
+    async ({ homePage }) => {
+      // Rentals live on /rentals only: the catalog on / always asks for is_rental=false, the search must follow it.
+      const response = await homePage.search('crane');
+
+      // Anchor: the search answered, so the empty list below is its result, not a failed request.
+      expect(response.status()).toBe(200);
+      await expect(homePage.searchResultCount).toHaveText("0 products found for 'crane'");
+      await expect(homePage.products.noResults).toHaveText('There are no products found.');
+      await expect(homePage.products.cards).toHaveCount(0);
+    },
+  );
 });
