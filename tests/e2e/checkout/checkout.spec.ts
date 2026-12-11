@@ -5,8 +5,15 @@ import { VIENNA_ADDRESS } from '../../../src/data/registration';
 import { buildUser } from '../../../src/data/user';
 import { expect, knownBug, test, testCase } from '../../../src/fixtures';
 import type { CartLine } from '../../../src/fixtures';
-import type { CheckoutPage } from '../../../src/pages/CheckoutPage';
-import { CART, CART_TOTAL, openCartAndProceed, proceedAsCustomer, profileStreet, refillStock } from './steps';
+import {
+  CART,
+  CART_TOTAL,
+  openCartAndProceed,
+  payAndPlaceOrder,
+  proceedAsCustomer,
+  profileStreet,
+  refillStock,
+} from './steps';
 
 const INVOICE_NUMBER = /^INV-\d{10}$/;
 
@@ -18,16 +25,6 @@ const BOTH_DISCOUNTS_CART: CartLine[] = [
   { name: WOOD_SAW, quantity: 3 },
   { name: EXCAVATOR, quantity: 1 },
 ];
-
-/** Step 4: the first Confirm checks the payment, the second one places the order. Returns the created invoice. */
-async function payAndPlaceOrder(checkoutPage: CheckoutPage, payment: Payment): Promise<Invoice> {
-  await checkoutPage.choosePayment(payment);
-  await checkoutPage.checkPayment();
-  await expect(checkoutPage.paymentSuccessMessage).toHaveText('Payment was successful');
-  const response = await checkoutPage.placeOrder();
-  expect(response.status()).toBe(201);
-  return (await response.json()) as Invoice;
-}
 
 // Orders cannot be deleted, and a customer with an order cannot be deleted either (409). Signed-in orders therefore
 // go to the seeded customer (the `role` fixture default) instead of leaving an undeletable user behind on every run.
