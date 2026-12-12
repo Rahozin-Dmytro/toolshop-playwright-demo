@@ -1,5 +1,5 @@
 {
-  "name": "playwright-demo",
+  "name": "toolshop-playwright-demo",
   "version": "1.0.0",
   "private": true,
   "description": "Playwright UI + API tests for Toolshop (practice-software-testing) with Claude Code rules, ESLint and hooks",

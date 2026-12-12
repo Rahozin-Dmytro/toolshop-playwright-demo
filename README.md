@@ -65,7 +65,14 @@ lint, type and format checks first, then the tests in 2 shards, each with its ow
 report, published to [GitHub Pages](https://rahozin-dmytro.github.io/toolshop-playwright-demo/) from `main`. gitleaks
 scans the whole git history, and a test that passes only on retry fails the run ([details](docs/setup-notes.md#ci)).
 
-## How it is built
+## How I built it
+
+I explored the app by hand and recorded the findings in [`docs/exploratory.md`](docs/exploratory.md), chose what to
+test and wrote the test cases, decided the architecture, and reviewed every change before merging. Claude Code wrote
+most of the code under the rules in [`.claude/`](.claude); ESLint, type checks and hooks enforce those rules, and every
+change after the initial scaffold went through a pull request with green CI.
+
+## Architecture
 
 [`docs/architecture.md`](docs/architecture.md): a map of the repo, why there is no saved `storageState` (tokens live
 300 seconds), the AI layer and the security rules.
