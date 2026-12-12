@@ -16,7 +16,7 @@ How the suite is built: where things live, how sessions work, the AI layer and t
 | `tests/api/payment/payment-check.spec.ts`   | Payment check API: card fields, expiry, installment plans; 2 known bugs (TS-036) as `test.fixme`                                                                                            |
 | `tests/e2e/db/`, `tests/api/db/`, `src/db/` | SQL checks through a read-only account: order amounts stored as shown, JOIN/GROUP BY counts vs the API, bcrypt passwords, card data stored in plain text (TS-029, fixme)                    |
 | `src/pages`, `src/components`               | Page Objects and shared UI parts (`HeaderComponent`, `ProductGridComponent`, `CatalogFiltersComponent`)                                                                                     |
-| `src/api`, `src/data`, `src/fixtures`       | Typed API clients, unique test data builders, `test.extend` fixtures                                                                                                                        |
+| `src/api`, `src/data`, `src/fixtures`       | Typed API clients, unique test data builders, fixtures in groups (API, data, pages, DB) joined by `mergeTests`                                                                              |
 | `docs/exploratory.md`, `docs/test-cases.md` | Locator map, API map, bug registry; test cases with a requirement each                                                                                                                      |
 | `CLAUDE.md`, `AGENTS.md`, `.claude/`        | Rules, skills, reviewer subagent and hooks for the AI agent                                                                                                                                 |
 
