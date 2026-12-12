@@ -249,9 +249,8 @@ export const test = base.extend<Options & Api & Shop & Database & Pages, WorkerF
   },
   orderRequest: async ({ productClient, cartClient, postcodeClient, adminToken, cleanup }, use) => {
     await use(async (payment = buildPayment('cash-on-delivery')) => {
-      const product = await productClient.findByName(ORDER_PRODUCT);
       // Orders take stock and the app never checks it: without a refill, repeated runs sell the product out.
-      await productClient.setStockAndParse(product.id, SEEDED_STOCK, adminToken);
+      const product = await productClient.setStockByNameAndParse(ORDER_PRODUCT, SEEDED_STOCK, adminToken);
       const cart = await cartClient.createAndParse();
       cleanup.cart(cart.id);
       await cartClient.addItemAndParse(cart.id, { product_id: product.id, quantity: 1 });

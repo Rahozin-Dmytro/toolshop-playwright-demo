@@ -10,6 +10,11 @@ export type Payment =
   | { method: 'buy-now-pay-later'; installments: '3' | '6' | '9' | '12' }
   | { method: 'gift-card'; giftCardNumber: string; validationCode: string };
 
+/** Only the digits of a value, e.g. of a card number as stored or returned (`1111-2222-…` → `11112222…`). */
+export function digitsOf(value: string): string {
+  return value.replace(/\D/g, '');
+}
+
 /** Valid details for the method; override a field to make it invalid. */
 export function buildPayment<M extends PaymentMethod>(
   method: M,

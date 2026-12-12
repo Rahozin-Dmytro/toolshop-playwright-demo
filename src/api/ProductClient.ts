@@ -41,6 +41,13 @@ export class ProductClient {
     await parseOk<{ success: boolean }>(await this.setStock(id, stock, token), `Set stock of product ${id}`);
   }
 
+  /** Looks the product up by its exact name, sets its stock and returns it (ids change on every reseed). */
+  async setStockByNameAndParse(name: string, stock: number, token: string): Promise<Product> {
+    const product = await this.findByName(name);
+    await this.setStockAndParse(product.id, stock, token);
+    return product;
+  }
+
   /** The single product with exactly this name; throws if there is none or more than one. */
   async findByName(name: string): Promise<Product> {
     const list = await parseOk<ProductList>(await this.search(name), `Search products "${name}"`);

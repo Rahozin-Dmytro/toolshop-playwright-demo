@@ -30,8 +30,7 @@ export async function refillStock(
   names: string[] = [PRODUCT],
 ): Promise<void> {
   for (const name of names) {
-    const product = await productClient.findByName(name);
-    await productClient.setStockAndParse(product.id, SEEDED_STOCK, adminToken);
+    await productClient.setStockByNameAndParse(name, SEEDED_STOCK, adminToken);
   }
 }
 

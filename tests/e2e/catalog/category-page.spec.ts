@@ -37,7 +37,7 @@ test.describe('Category page', () => {
   );
 
   test.fixme(
-    'should link only to existing categories in the header menu',
+    'should link only to existing categories when the header Categories menu is opened',
     { tag: ['@regression'], annotation: [testCase('CAT-36'), knownBug('TS-053')] },
     async ({ homePage, categoryClient }) => {
       const rootCategories = (await categoryClient.listAndParse())
@@ -48,12 +48,16 @@ test.describe('Category page', () => {
       await homePage.header.categoriesMenu.click();
 
       await expect(homePage.header.categoryMenuLinks.getByText('Hand Tools', { exact: true })).toBeVisible();
-      const menuLabels = (await homePage.header.categoryMenuLinks.allTextContents()).map((label) =>
-        label.trim(),
-      );
       // Every menu item is an existing root category, or the Rentals page. Passes whichever way TS-053 is fixed:
       // the category added to the data, or the menu item removed.
-      expect([...rootCategories, 'Rentals']).toEqual(expect.arrayContaining(menuLabels));
+      const known = [...rootCategories, 'Rentals'];
+      await expect
+        .poll(async () =>
+          (await homePage.header.categoryMenuLinks.allTextContents())
+            .map((label) => label.trim())
+            .filter((label) => !known.includes(label)),
+        )
+        .toEqual([]);
     },
   );
 

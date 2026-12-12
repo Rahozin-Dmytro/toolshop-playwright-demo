@@ -8,7 +8,10 @@ export default defineConfig({
   // One retry in CI only to record a trace and tell flaky from broken; a test that passes only on retry still fails the run.
   retries: env.ci ? 1 : 0,
   failOnFlakyTests: env.ci,
-  workers: env.ci ? 2 : undefined,
+  // 2 by default, as in CI, so the suite does not fail on slower machines: the API (amd64 PHP under emulation) and the
+  // Angular dev server cannot keep up with more parallel browsers, and their answers exceed the 5 s waits.
+  // On a strong machine run 4 workers: npx playwright test --workers=4.
+  workers: 2,
   // CI runs in shards: each writes a blob report, and the workflow merges them into one HTML report.
   reporter: env.ci ? [['blob'], ['github'], ['list']] : [['html', { open: 'never' }], ['list']],
   timeout: 30_000,
