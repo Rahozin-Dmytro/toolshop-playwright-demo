@@ -334,7 +334,10 @@ export function testCase(id: string): { type: string; description: string } {
 
 /** Links a test of a known app bug to the bug registry; the test asserts the correct behaviour and stays `fixme` until the fix. */
 export function knownBug(id: string): { type: string; description: string } {
-  return { type: 'issue', description: `${id} — docs/exploratory.md §6` };
+  return {
+    type: 'issue',
+    description: `${id} — verified app bug: the test keeps the correct expectation and passes once it is fixed (docs/exploratory.md §6)`,
+  };
 }
 
 export { expect } from '@playwright/test';
