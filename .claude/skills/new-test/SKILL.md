@@ -22,6 +22,7 @@ Follow the steps in order. Do not skip step 1–2 even for "small" tests.
 
 - [ ] Test name says behaviour: `should <result> when <condition>`
 - [ ] Has tag(s), no `test.only`, no unconditional skip
+- [ ] Has `annotation: testCase('<ID>')` and a matching row in `docs/test-cases.md` (known bug: `knownBug('TS-xxx')`, status `fixme TS-xxx`)
 - [ ] No raw locators in the spec, no XPath, no `nth()` without reason
 - [ ] Only web-first assertions, no fixed waits
 - [ ] Every absence assertion (`toBeHidden`, `toHaveCount(0)`, `not.*`) follows an anchor that the screen has rendered
