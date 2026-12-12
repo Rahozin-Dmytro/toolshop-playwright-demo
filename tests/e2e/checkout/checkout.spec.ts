@@ -10,6 +10,7 @@ import {
   CART_TOTAL,
   openCartAndProceed,
   payAndPlaceOrder,
+  PRODUCT,
   proceedAsCustomer,
   profileStreet,
   refillStock,
@@ -290,6 +291,74 @@ test.describe('Checkout', () => {
           await expect(checkoutPage.orderConfirmation).toHaveText(
             `Thanks for your order! Your invoice number is ${invoice.invoice_number}.`,
           );
+          const stored = await invoiceClient.getAndParse(invoice.id, customerToken);
+          expect(stored.user_id).toBe(profile.id);
+        });
+      },
+    );
+
+    test.fixme(
+      'should place the order for the customer when they sign in after a guest order',
+      { tag: ['@regression'], annotation: [testCase('CHK-51'), knownBug('TS-038')] },
+      async ({
+        checkoutPage,
+        cartPage,
+        homePage,
+        productPage,
+        loginPage,
+        invoiceClient,
+        userClient,
+        customerToken,
+        productClient,
+        adminToken,
+        cleanup,
+      }) => {
+        const profile = await userClient.meAndParse(customerToken);
+        const street = await profileStreet(userClient, customerToken);
+
+        await test.step('Place a guest order', async () => {
+          await refillStock(productClient, adminToken);
+          await checkoutPage.proceedAsGuest({
+            email: buildUser().email,
+            firstName: 'Guest',
+            lastName: 'Tester',
+          });
+          await checkoutPage.enterBillingAddress(VIENNA_ADDRESS);
+          await payAndPlaceOrder(checkoutPage, buildPayment('cash-on-delivery'));
+          await expect(checkoutPage.orderConfirmation).toBeVisible();
+        });
+
+        await test.step('Put the product into a new cart in the same tab', async () => {
+          await homePage.open();
+          await homePage.search(PRODUCT);
+          await homePage.products.openProduct(PRODUCT);
+          await productPage.addToCart(1);
+          await expect(productPage.toast.message('Product added to shopping cart.')).toBeVisible();
+          cleanup.cart(await cartPage.cartId());
+        });
+
+        await test.step('Sign in as the customer', async () => {
+          await productPage.header.signInLink.click();
+          await loginPage.login(env.users.customer);
+          await expect(loginPage.header.userMenu).toBeVisible();
+        });
+
+        const response = await test.step('Check out as the signed-in customer', async () => {
+          // Signed in, so step 3 is filled from the profile: today the guest details left in the tab skip it, and the
+          // order goes to POST /invoices/guest (TS-038).
+          await proceedAsCustomer(cartPage, checkoutPage, street);
+          await checkoutPage.enterBillingAddress(VIENNA_ADDRESS);
+          await checkoutPage.choosePayment(buildPayment('cash-on-delivery'));
+          await checkoutPage.checkPayment();
+          await expect(checkoutPage.paymentSuccessMessage).toHaveText('Payment was successful');
+          return checkoutPage.placeOrder();
+        });
+
+        await test.step('Check that the order belongs to the customer', async () => {
+          // The tab still holds the guest details of the first order: the app must not send this order as a guest one.
+          expect(response.url()).toMatch(/\/invoices$/);
+          expect(response.status()).toBe(201);
+          const invoice = (await response.json()) as Invoice;
           const stored = await invoiceClient.getAndParse(invoice.id, customerToken);
           expect(stored.user_id).toBe(profile.id);
         });

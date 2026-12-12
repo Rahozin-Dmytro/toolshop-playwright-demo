@@ -218,7 +218,10 @@ export const test = base.extend<Options & Api & Shop & Database & Pages, WorkerF
     for (const cartId of cartIds) {
       await attempt(`cart ${cartId}`, async () => {
         const response = await cartClient.delete(cartId);
-        if (response.status() !== 204) throw new Error(`not deleted: ${response.status()}`);
+        // 404: the test placed an order through the UI, and the app deleted the cart after it.
+        if (response.status() !== 204 && response.status() !== 404) {
+          throw new Error(`not deleted: ${response.status()}`);
+        }
       });
     }
     if (failures.length > 0) throw new Error(`Cleanup failed — ${failures.join('; ')}`);
