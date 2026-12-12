@@ -41,12 +41,17 @@ export class HomePage {
   }
 
   /**
-   * Resolves with the search answer. The first search goes to `QUERY /products/search` with the term in the body;
-   * terms shorter than 3 characters send nothing (TS-049): use `submitSearch` for them.
+   * Resolves with the answer to this term. The first search goes to `QUERY /products/search` with `{"q":"<term>"}` in
+   * the body: matched by the body, so an earlier search answering late cannot resolve it.
+   * Terms shorter than 3 characters send nothing (TS-049): use `submitSearch` for them.
    */
   async search(term: string): Promise<Response> {
+    const termInBody = `"q":${JSON.stringify(term)}`;
     const results = this.page.waitForResponse(
-      (response) => response.request().method() === 'QUERY' && response.url().endsWith('/products/search'),
+      (response) =>
+        response.request().method() === 'QUERY' &&
+        response.url().endsWith('/products/search') &&
+        (response.request().postData() ?? '').includes(termInBody),
     );
     await this.submitSearch(term);
     return results;

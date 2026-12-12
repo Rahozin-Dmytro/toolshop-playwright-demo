@@ -10,6 +10,15 @@ const noXpath = {
   message: 'XPath is a last resort. Use getByRole/getByLabel/getByTestId.',
 };
 
+// A fixed delay hidden in a promise (`new Promise((r) => setTimeout(r, 500))`) is a sleep that no Playwright rule sees.
+// Only the global timer: `test.setTimeout()` sets a test's time limit and stays allowed.
+const noSleep = {
+  selector:
+    "CallExpression:matches([callee.name='setTimeout'], [callee.object.name=/^(window|globalThis|self)$/][callee.property.name='setTimeout'])",
+  message:
+    'Fixed delays are forbidden. Wait for a concrete condition: a web-first assertion, waitForResponse or expect.poll.',
+};
+
 export default defineConfig([
   globalIgnores([
     'node_modules/',
@@ -41,6 +50,8 @@ export default defineConfig([
     files: ['tests/**/*.ts', 'src/**/*.ts'],
     extends: [playwright.configs['flat/recommended']],
     rules: {
+      // Repeats noXpath: a rule set here replaces the one above. Sleeps are banned in test code only, not in scripts.
+      'no-restricted-syntax': ['error', noXpath, noSleep],
       'playwright/no-wait-for-timeout': 'error',
       'playwright/no-skipped-test': ['error', { allowConditional: true }],
       'playwright/no-commented-out-tests': 'error',

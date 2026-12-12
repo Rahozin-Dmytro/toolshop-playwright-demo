@@ -11,7 +11,7 @@
       "message": "'networkidle' is unreliable. Assert the UI state you need instead."
     },
     {
-      "regex": "force:\\s*true",
+      "regex": "force['\"]?\\]?\\s*:\\s*true",
       "message": "force: true hides real actionability problems. Wait for the element to be ready instead."
     },
     {
@@ -32,9 +32,15 @@
     },
     { "regex": "@ts-ignore|@ts-nocheck", "message": "Do not silence the type checker. Fix the types." },
     {
-      "regex": "\\b(sleep|delay)\\s*\\(\\s*\\d",
+      "regex": "\\b(sleep|delay)\\s*\\(\\s*\\d|(^|[^.\\w])setTimeout\\s*\\(|\\b(window|globalThis|self)\\.setTimeout\\s*\\(",
       "message": "Fixed delays are forbidden. Wait for a concrete condition."
     }
   ],
-  "protectedFiles": ["eslint.config.mjs", "tsconfig.json", ".claude/settings.json", ".claude/hooks/"]
+  "protectedFiles": [
+    "eslint.config.mjs",
+    "tsconfig.json",
+    "playwright.config.ts",
+    ".claude/settings.json",
+    ".claude/hooks/"
+  ]
 }

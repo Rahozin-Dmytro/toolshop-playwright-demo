@@ -1,4 +1,4 @@
-import { expect, test, testCase } from '../../../src/fixtures';
+import { expect, knownBug, test, testCase } from '../../../src/fixtures';
 
 test.describe('Access by role', () => {
   test.describe('as a guest', () => {
@@ -34,15 +34,28 @@ test.describe('Access by role', () => {
 
   test.describe('as a customer', () => {
     test(
-      'should redirect to the login page when a customer opens the admin dashboard',
+      'should keep a customer off the admin dashboard when they open it',
       { tag: ['@regression'], annotation: testCase('AUTH-10') },
-      async ({ adminDashboardPage, loginPage, page }) => {
+      async ({ adminDashboardPage, page }) => {
         await adminDashboardPage.open();
 
-        await expect(page).toHaveURL(/\/auth\/login$/);
-        await expect(loginPage.heading).toBeVisible();
-        // Still signed in: the page was denied because of the role, not because of a missing session.
-        await expect(loginPage.header.userMenu).toBeVisible();
+        // The URL is /admin/dashboard from the start: it changes only once the guard has refused the customer.
+        await expect(page).not.toHaveURL(/\/admin\/dashboard$/);
+        // Still signed in: the page was refused because of the role, not because of a missing session.
+        await expect(adminDashboardPage.header.userMenu).toBeVisible();
+      },
+    );
+
+    test.fixme(
+      'should not show the login form when a signed-in customer opens the admin dashboard',
+      { tag: ['@regression'], annotation: [testCase('AUTH-11'), knownBug('TS-022')] },
+      async ({ adminDashboardPage, page }) => {
+        await adminDashboardPage.open();
+
+        // Anchor: the guard has refused the customer (AUTH-10).
+        await expect(page).not.toHaveURL(/\/admin\/dashboard$/);
+        // A signed-in customer gets their own page or an access-denied page, not the sign-in form.
+        await expect(page).not.toHaveURL(/\/auth\/login$/);
       },
     );
   });

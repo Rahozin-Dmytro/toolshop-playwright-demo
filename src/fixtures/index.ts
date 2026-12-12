@@ -162,10 +162,12 @@ export const test = base.extend<Options & Api & Shop & Database & Pages, WorkerF
     await use({ ...user, password: newUser.password });
     // Fresh admin token at teardown time: the test may have run longer than a token lives.
     const response = await userClient.delete(user.id, await userClient.loginAndGetToken(env.users.admin));
-    if (response.status() !== 204) {
-      console.warn(
-        `Cleanup: user ${user.id} not deleted (${response.status()}); it still has favorites or orders.`,
-      );
+    // 409: the user has favorites or orders and cannot be deleted (orders cannot be deleted at all). Kept, but reported.
+    if (response.status() === 409) {
+      console.warn(`Cleanup: user ${user.id} kept (409): it has favorites or orders.`);
+    } else if (response.status() !== 204) {
+      const body = (await response.text()).slice(0, 300);
+      throw new Error(`Cleanup: user ${user.id} not deleted: ${response.status()} — ${body}`);
     }
   },
   customerToken: async ({ userClient }, use) => {

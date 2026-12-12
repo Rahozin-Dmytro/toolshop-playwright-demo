@@ -8,6 +8,8 @@
 # Every image is pinned: the tests expect this build's seed data (names, prices, counts), and a new upstream push must not
 # change the app under them. api and ui by release tag, so SPRINT still switches the build; web, cron and MariaDB by digest
 # (web and cron publish only `latest`). Moving to a new release is a deliberate change: bump the tag, rerun every test.
+# Ports are published on 127.0.0.1 only: the app, the API and MariaDB (root password below is public) stay unreachable
+# from other machines on the same network. Tests and CI run on the same machine, so nothing else changes.
 name: pst
 
 services:
@@ -30,14 +32,14 @@ services:
   angular-ui:
     image: testsmith/practice-software-testing-${SPRINT:-sprint5}-ui:2.5
     ports:
-      - 4200:4200
+      - 127.0.0.1:4200:4200
     command: >
       bash -c "ng serve --host 0.0.0.0 --port 4200"
 
   web:
     image: testsmith/practice-software-testing-web@sha256:950bafdc86501002c381e35d9b70e298fe211f4ab1fbfda334b67f03dffa048d
     ports:
-      - 8091:80
+      - 127.0.0.1:8091:80
     depends_on:
       - laravel-api
 
@@ -61,7 +63,7 @@ services:
   mariadb:
     image: yobasystems/alpine-mariadb:10.6.11@sha256:8bb25ca2d68c81118fcf745959560de2f316a178abf9decc8bb5b6f86c929084
     ports:
-      - 3306:3306
+      - 127.0.0.1:3306:3306
     environment:
       # Local throwaway database from the Toolshop compose file; never reuse these values elsewhere.
       MYSQL_ROOT_PASSWORD: root
