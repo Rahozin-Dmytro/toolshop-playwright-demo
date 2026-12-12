@@ -20,15 +20,22 @@ Live-app findings (locators, API rules, known bugs): `docs/exploratory.md`.
 ## Structure
 
 ```
-docker-compose.yml     Toolshop app: UI :4200, API :8091, MariaDB :3306 (compose project `pst`)
+docker-compose.yml     Toolshop app on 127.0.0.1: UI :4200, API :8091, MariaDB :3306 (compose project `pst`); images pinned
+docker/mariadb/        init SQL: the read-only DB account `qa_readonly` used by DB checks
+scripts/               toolshop-up.sh (`npm run app:up`), warm-up.mjs, ci-summary.mjs (CI job summary)
+.github/workflows/     CI: check → 2 shards, each with its own Toolshop → merged HTML report → GitHub Pages; gitleaks
 src/config/env.ts      single source of env vars (fails fast if missing)
-src/fixtures/index.ts  test.extend: role (browser session), apiContext, tokens, createdUser, seedCart, clients, page objects
+src/fixtures/index.ts  test.extend: role (browser session), apiContext, tokens, createdUser, createdBrand, cleanup,
+                       seedCart, orderRequest, db, clients, page objects; testCase()/knownBug() annotations
                        — tests import test/expect ONLY from here
 src/pages/             one Page Object per page: readonly locators + action methods, no assertions
 src/components/        reusable UI parts used by several pages (header, modal, table)
 src/api/               API clients over apiContext, typed request/response, token passed per call
+src/db/                read-only SQL queries (DbClient, `?` parameters), return data, no assertions
 src/data/              test data builders (unique per run)
-tests/e2e/<feature>/   UI specs         tests/api/<feature>/   API specs
+tests/e2e/<feature>/   UI specs; shared checkout steps in tests/e2e/checkout/steps.ts
+tests/api/<feature>/   API specs; tests/*/db/ hold the DB checks (@db)
+docs/test-cases.md     test design: a row per test (requirement, status auto / fixme TS-xxx), linked by testCase('<ID>')
 docs/exploratory.md    locator map, API map, bug registry from the live app
 ```
 
@@ -77,7 +84,9 @@ docs/exploratory.md    locator map, API map, bug registry from the live app
 
 ## Enforced automatically (do not try to bypass)
 
-- PreToolUse hook blocks forbidden patterns (see `.claude/hooks/forbidden-patterns.json`) and asks before editing lint/ts/hook configs.
+- PreToolUse hook blocks forbidden patterns (see `.claude/hooks/forbidden-patterns.json`) and asks before editing
+  lint/ts/Playwright/hook configs. Hooks see only Claude's file tools (Write/Edit); in any file, ESLint in `npm run check`
+  (local and CI) still catches `waitForTimeout`, `force`, `.only`, `@ts-ignore`, `any` and fixed delays through `setTimeout`.
 - PostToolUse hook runs Prettier + ESLint on every edited `.ts`/`.js` file — fix every reported error before moving on.
   Markdown and JSON are not auto-formatted: `npm run check` includes `prettier --check .`.
 - Stop hook runs `tsc` and sends you back once on type errors; it lets the second attempt through, so `npm run check` must still be green.

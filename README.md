@@ -18,7 +18,7 @@ type-check before the agent may finish.
 - [`docs/exploratory.md`](docs/exploratory.md) §6 — bug registry from exploratory work on the live app.
 - [`CLAUDE.md`](CLAUDE.md) and [`.claude/`](.claude) — the AI layer: rules, skills, reviewer subagent, hooks.
 
-In numbers: 172 tests in 18 files (`npx playwright test --list`); 36 of them are `test.fixme` that keep the correct
+In numbers: 173 tests in 18 files (`npx playwright test --list`); 37 of them are `test.fixme` that keep the correct
 expectation for a known app bug; the registry holds 67 bugs, 6 High and 29 Medium.
 
 ## Bugs found
@@ -59,7 +59,8 @@ Eight of the executed High/Medium findings (the full registry has 67, with steps
 ## Quick start
 
 Requirements: Docker, Node 22 (`.nvmrc`). The images are pinned (Toolshop api and ui to release 2.5, the rest by digest),
-so a new upstream push cannot change the app under the tests. The Toolshop images are single-architecture (api/ui amd64, web/cron arm64):
+so a new upstream push cannot change the app under the tests. Ports are bound to 127.0.0.1: the app and its database
+are reachable only from your own machine. The Toolshop images are single-architecture (api/ui amd64, web/cron arm64):
 Docker Desktop emulates the other one; on Linux run `docker run --privileged --rm tonistiigi/binfmt --install all` once.
 
 ```bash
@@ -90,7 +91,8 @@ breached-password rule is not active here (details in `docs/exploratory.md`).
 
 ## CI
 
-[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every push and pull request:
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs once for every pull request into `main` and once more on
+`main` after the merge:
 
 - `npm run check` goes first, so a lint or type error fails the run before Docker and browsers start.
 - Tests run in 2 shards. Each shard starts its own Toolshop in Docker: tests change data, so shards never share a database.
