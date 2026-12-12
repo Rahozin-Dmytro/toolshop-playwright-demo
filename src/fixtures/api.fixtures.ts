@@ -27,7 +27,6 @@ interface Api {
   invoiceClient: InvoiceClient;
   paymentClient: PaymentClient;
   postcodeClient: PostcodeClient;
-  /** Fresh admin token for this test. */
   adminToken: string;
   /** Fresh token of the seeded customer for this test. Never use it for logout or refresh: that would invalidate it. */
   customerToken: string;

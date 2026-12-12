@@ -21,7 +21,6 @@ interface Cleanup {
   user: (email: string) => void;
 }
 
-/** A product, by its exact name, and how many of it to put in the cart. */
 export interface CartLine {
   name: string;
   quantity: number;

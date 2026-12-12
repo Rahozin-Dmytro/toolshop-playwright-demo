@@ -9,7 +9,6 @@ interface Database {
 }
 
 interface WorkerFixtures {
-  /** One connection pool per worker from env.db, closed when the worker ends. */
   dbPool: Pool;
 }
 
