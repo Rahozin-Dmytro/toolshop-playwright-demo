@@ -111,7 +111,7 @@ test.describe('Catalog sort', () => {
       await homePage.products.goToNextPage();
 
       await expect(homePage.products.names).toHaveText(PRICE_ASC_PAGE_2);
-      await expect(homePage.products.numberedItem(2)).toHaveClass(/active/);
+      await expect(homePage.products.numberedItem(2)).toContainClass('active');
     },
   );
 
@@ -120,12 +120,12 @@ test.describe('Catalog sort', () => {
     { tag: ['@regression'], annotation: [testCase('CAT-18'), knownBug('TS-052')] },
     async ({ homePage }) => {
       await homePage.products.goToPage(3);
-      await expect(homePage.products.numberedItem(3)).toHaveClass(/active/);
+      await expect(homePage.products.numberedItem(3)).toContainClass('active');
 
       await homePage.filters.sortBy('Name (A - Z)');
 
       await expect(homePage.products.names).toHaveText(NAME_ASC_PAGE_1);
-      await expect(homePage.products.numberedItem(1)).toHaveClass(/active/);
+      await expect(homePage.products.numberedItem(1)).toContainClass('active');
     },
   );
 });

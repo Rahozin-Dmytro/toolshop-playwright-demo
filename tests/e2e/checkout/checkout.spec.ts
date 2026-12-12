@@ -160,7 +160,7 @@ test.describe('Checkout', () => {
       async ({ seedCart, cartPage }) => {
         await seedCart([
           { name: WOOD_SAW, quantity: 1 },
-          { name: 'Combination Pliers', quantity: 1 },
+          { name: PRODUCT, quantity: 1 },
         ]);
         await cartPage.open();
 
@@ -175,7 +175,7 @@ test.describe('Checkout', () => {
       async ({ seedCart, cartPage }) => {
         await seedCart([
           { name: WOOD_SAW, quantity: 2 },
-          { name: 'Combination Pliers', quantity: 1 },
+          { name: PRODUCT, quantity: 1 },
         ]);
         await cartPage.open();
 
@@ -190,7 +190,7 @@ test.describe('Checkout', () => {
       { tag: ['@regression'], annotation: testCase('CHK-23') },
       async ({ seedCart, cartPage }) => {
         await seedCart([
-          { name: 'Combination Pliers', quantity: 1 },
+          { name: PRODUCT, quantity: 1 },
           { name: EXCAVATOR, quantity: 1 },
         ]);
         await cartPage.open();

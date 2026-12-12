@@ -80,6 +80,10 @@ change on every reseed, so tests look up products, brands and categories by name
 enough: the API keeps categories and brands with their old ids in its cache for up to 1 h, and every category or brand
 filter then finds nothing.
 
+Tests run on 2 workers by default (`playwright.config.ts`, as in CI), so the suite does not fail on slower machines: the
+Toolshop API runs as an emulated amd64 image next to an Angular dev server, and with more parallel browsers its answers
+can exceed the tests' 5 s waits. On a strong machine run 4 workers: `npx playwright test --workers=4`.
+
 The read-only DB account is created only when the MariaDB container is first created. A container from before it
 existed needs one rebuild: `docker compose up -d --force-recreate --renew-anon-volumes mariadb`, then `npm run app:up`.
 An existing `.env` also needs the `DB_*` lines from `.env.example`.

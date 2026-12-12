@@ -5,7 +5,7 @@ const ROOT_CATEGORIES = ['hand-tools', 'power-tools', 'other'];
 test.describe('Data integrity', { tag: ['@api', '@db'] }, () => {
   for (const slug of ROOT_CATEGORIES) {
     test(
-      `should list as many ${slug} products as the database stores`,
+      `should list every stored ${slug} product when the list is filtered by its slug`,
       { tag: ['@regression'], annotation: testCase('DB-02') },
       async ({ db, productClient }) => {
         const stored = await db.productCountsByRootCategory();

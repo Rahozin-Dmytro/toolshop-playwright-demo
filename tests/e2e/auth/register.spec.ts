@@ -262,7 +262,7 @@ test.describe('Registration', () => {
   }
 
   test.fixme(
-    'should accept the customer on their 18th birthday',
+    'should accept the customer when it is their 18th birthday',
     { tag: ['@regression'], annotation: [testCase('REG-08'), knownBug('TS-026')] },
     async ({ registerPage, loginPage, page, cleanup }) => {
       const form = buildRegistration({ dob: dateYearsAgo(18) });

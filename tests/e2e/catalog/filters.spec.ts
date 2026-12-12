@@ -275,7 +275,7 @@ test.describe('Catalog filters', () => {
     { tag: ['@regression'], annotation: testCase('CAT-32') },
     async ({ homePage }) => {
       await homePage.products.goToPage(3);
-      await expect(homePage.products.numberedItem(3)).toHaveClass(/active/);
+      await expect(homePage.products.numberedItem(3)).toContainClass('active');
 
       await homePage.filters.check('Hammer');
 

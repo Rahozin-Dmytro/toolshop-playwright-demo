@@ -65,8 +65,12 @@ export class CartPage {
     return id;
   }
 
+  /** The remove button has no role, accessible name or data-test (icon-only <a> without href, TS-010): its class is the only hook. */
+  removeButton(productName: string): Locator {
+    return this.row(productName).locator('a.btn-danger');
+  }
+
   async remove(productName: string): Promise<void> {
-    // The remove button has no role, accessible name or data-test (icon-only <a> without href): its class is the only hook.
-    await this.row(productName).locator('a.btn-danger').click();
+    await this.removeButton(productName).click();
   }
 }

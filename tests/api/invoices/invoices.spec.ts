@@ -1,10 +1,8 @@
 import type { APIResponse } from '@playwright/test';
 import type { Invoice } from '../../../src/api/types';
 import { ORDER_TOTAL } from '../../../src/data/order';
-import { buildPayment } from '../../../src/data/payment';
+import { buildPayment, digitsOf } from '../../../src/data/payment';
 import { expect, knownBug, test, testCase } from '../../../src/fixtures';
-
-const digits = (value: string): string => value.replace(/\D/g, '');
 
 /** POST /invoices answers 422 in the flat FormRequest shape: `{"payment_details.cvv": ["..."]}`. */
 const CARD_FIELD_ERRORS = [
@@ -90,7 +88,7 @@ test.describe('Invoices API', { tag: ['@api', '@regression'] }, () => {
 
       expect(invoice.payment?.payment_method).toBe('credit-card');
       const details = invoice.payment?.payment_details ?? {};
-      expect.soft(digits(details.credit_card_number ?? '').length).toBeLessThanOrEqual(4);
+      expect.soft(digitsOf(details.credit_card_number ?? '').length).toBeLessThanOrEqual(4);
       expect.soft(details.cvv ?? '').toBe('');
     },
   );

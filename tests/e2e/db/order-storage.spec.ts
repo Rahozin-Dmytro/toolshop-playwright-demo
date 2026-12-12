@@ -1,13 +1,20 @@
-import { buildPayment } from '../../../src/data/payment';
+import { buildPayment, digitsOf } from '../../../src/data/payment';
 import { VIENNA_ADDRESS } from '../../../src/data/registration';
 import { expect, knownBug, test, testCase } from '../../../src/fixtures';
 import type { CartLine } from '../../../src/fixtures';
-import { CART, payAndPlaceOrder, proceedAsCustomer, profileStreet, refillStock } from '../checkout/steps';
+import {
+  CART,
+  payAndPlaceOrder,
+  PRODUCT,
+  proceedAsCustomer,
+  profileStreet,
+  refillStock,
+} from '../checkout/steps';
 
 // Seeded: Wood Saw $12.18 and Combination Pliers $14.15; half of the units are eco-friendly, so no discount applies.
 const TWO_PRODUCTS_CART: CartLine[] = [
   { name: 'Wood Saw', quantity: 1 },
-  { name: 'Combination Pliers', quantity: 2 },
+  { name: PRODUCT, quantity: 2 },
 ];
 const TWO_PRODUCTS_TOTAL = 40.48; // 12.18 + 2 x 14.15
 
@@ -73,7 +80,6 @@ test.describe('Order storage', () => {
       db,
     }) => {
       const payment = buildPayment('credit-card');
-      const digits = (value: string): string => value.replace(/\D/g, '');
 
       const invoice = await test.step('Pay the order by credit card', async () => {
         await refillStock(productClient, adminToken);
@@ -86,7 +92,7 @@ test.describe('Order storage', () => {
 
       await test.step('Check the stored card details', async () => {
         const stored = await db.creditCardDetailsOf(invoice.id);
-        expect.soft(digits(stored.cardNumber).length).toBeLessThanOrEqual(4);
+        expect.soft(digitsOf(stored.cardNumber).length).toBeLessThanOrEqual(4);
         expect.soft(stored.cvv ?? '').toBe('');
       });
     },

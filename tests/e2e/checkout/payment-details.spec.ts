@@ -135,7 +135,7 @@ test.describe('Checkout payment details', () => {
   }
 
   test.fixme(
-    'should accept a card that expires this month',
+    'should accept the card when it expires this month',
     { tag: ['@regression'], annotation: [testCase('CHK-26'), knownBug('TS-045')] },
     async ({ checkoutPage }) => {
       await checkoutPage.choosePayment(buildPayment('credit-card', { expirationDate: expirationDate(0) }));
@@ -149,12 +149,12 @@ test.describe('Checkout payment details', () => {
   const acceptedCards: { id: string; title: string; payment: Payment }[] = [
     {
       id: 'CHK-27',
-      title: 'should accept a card that expires next month',
+      title: 'should accept the card when it expires next month',
       payment: buildPayment('credit-card', { expirationDate: expirationDate(1) }),
     },
     {
       id: 'CHK-30',
-      title: 'should accept a CVV of 4 digits',
+      title: 'should accept the CVV when it has 4 digits',
       payment: buildPayment('credit-card', { cvv: '1234' }),
     },
   ];
