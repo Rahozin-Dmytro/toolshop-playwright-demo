@@ -130,6 +130,7 @@ order; otherwise repeated runs sell it out for the cart spec.
 | CHK-48 | P2  | Guest at step 2                                      | First name `A` (1 character), valid rest                                                                  | Error block under first name, no "Continuing as guest"                                                                                             | Minimum 2 characters (form rule); the block has no text: TS-046            | auto           | should not accept the guest when the first name has 1 character                        | @regression |
 | CHK-49 | P2  | Guest at step 2                                      | First and last name of 2 characters                                                                       | `Continuing as guest: <first> <last> (<email>)`                                                                                                    | Minimum 2 characters, inside                                               | auto           | should accept the guest when the names have 2 characters                               | @regression |
 | CHK-50 | P3  | Guest at step 2                                      | First name `A` (1 character), valid rest                                                                  | The error block names the 2-character minimum                                                                                                      | A rejected value needs a reason the user can act on                        | fixme TS-046   | should name the 2-character minimum when the guest first name is too short             | @regression |
+| CHK-51 | P2  | Guest placed an order; same tab                      | Add a product, sign in as the customer, check out                                                         | Step 3 filled from the profile; `POST /invoices` (201), the invoice belongs to the customer                                                        | A signed-in order belongs to the user                                      | fixme TS-038   | should place the order for the customer when they sign in after a guest order          | @regression |
 
 ## Catalog (`/` and `/category/<slug>`)
 
@@ -243,7 +244,6 @@ Already covered elsewhere: a valid credit card at the payment check (CHK-01), CV
 ## Not covered yet
 
 - My invoices list and invoice details: not planned for this demo — the checkout tests check the stored invoice through the API.
-- Guest data left in `sessionStorage` after a guest order (TS-038): needs a signed-in order in the same tab after a guest one.
 - Catalog: the Rentals page (CAT-37), the Compare button, the mobile filter toggle, a signed-in catalog (same requests as a
   guest). Product list API: one case per bug is automated (CAT-41…43); the other invalid inputs of TS-059…TS-061 and TS-064
   (`between`, `eco_friendly`, `page=abc`, an array `q`) and the stale stock cache TS-062 are kept in the bug registry only,
