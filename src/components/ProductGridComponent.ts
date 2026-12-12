@@ -56,8 +56,7 @@ export class ProductGridComponent {
    * compare them as a set with `expect.poll(() => grid.namesInAlphabeticalOrder()).toEqual([...])`.
    */
   async namesInAlphabeticalOrder(): Promise<string[]> {
-    const names = await this.names.allTextContents();
-    return names.map((name) => name.trim()).sort((a, b) => a.localeCompare(b, 'en'));
+    return textsInAlphabeticalOrder(this.names);
   }
 
   /** Resolves once the requested page has answered. */
@@ -85,4 +84,10 @@ export async function waitForProductList(page: Page, bodyPart?: string): Promise
       new URL(response.url()).pathname.endsWith('/products') &&
       (bodyPart === undefined || (response.request().postData() ?? '').includes(bodyPart)),
   );
+}
+
+/** Trimmed texts of every match in alphabetical order, for lists the app returns in no defined order. */
+export async function textsInAlphabeticalOrder(locator: Locator): Promise<string[]> {
+  const texts = await locator.allTextContents();
+  return texts.map((text) => text.trim()).sort((a, b) => a.localeCompare(b, 'en'));
 }
