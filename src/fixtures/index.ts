@@ -174,8 +174,8 @@ export const test = base.extend<Options & Api & Shop & Database & Pages, WorkerF
   brandClient: async ({ apiContext }, use) => {
     await use(new BrandClient(apiContext));
   },
-  createdBrand: async ({ brandClient, userClient }, use) => {
-    const brand = await brandClient.createAndParse(buildBrand());
+  createdBrand: async ({ brandClient, userClient, adminToken }, use) => {
+    const brand = await brandClient.createAndParse(buildBrand(), adminToken);
     await use(brand);
     // 404 is fine: the test may have deleted it.
     await brandClient.deleteIfExists(brand.id, await userClient.loginAndGetToken(env.users.admin));

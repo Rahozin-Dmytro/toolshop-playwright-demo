@@ -1,4 +1,4 @@
-import { expect, test } from '../../../src/fixtures';
+import { expect, test, testCase } from '../../../src/fixtures';
 
 test.describe('Access by role', () => {
   test.describe('as a guest', () => {
@@ -6,7 +6,7 @@ test.describe('Access by role', () => {
 
     test(
       'should redirect to the login page when a guest opens my account',
-      { tag: ['@regression'] },
+      { tag: ['@regression'], annotation: testCase('AUTH-08') },
       async ({ accountPage, loginPage, page }) => {
         await accountPage.open();
 
@@ -21,7 +21,7 @@ test.describe('Access by role', () => {
 
     test(
       'should show the admin dashboard when an admin opens it',
-      { tag: ['@smoke'] },
+      { tag: ['@smoke'], annotation: testCase('AUTH-09') },
       async ({ adminDashboardPage, page }) => {
         await adminDashboardPage.open();
 
@@ -35,7 +35,7 @@ test.describe('Access by role', () => {
   test.describe('as a customer', () => {
     test(
       'should redirect to the login page when a customer opens the admin dashboard',
-      { tag: ['@regression'] },
+      { tag: ['@regression'], annotation: testCase('AUTH-10') },
       async ({ adminDashboardPage, loginPage, page }) => {
         await adminDashboardPage.open();
 

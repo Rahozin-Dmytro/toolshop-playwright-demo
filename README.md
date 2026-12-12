@@ -18,14 +18,14 @@ type-check before the agent may finish.
 - [`docs/exploratory.md`](docs/exploratory.md) §6 — bug registry from exploratory work on the live app.
 - [`CLAUDE.md`](CLAUDE.md) and [`.claude/`](.claude) — the AI layer: rules, skills, reviewer subagent, hooks.
 
-In numbers: 171 tests in 18 files (`npx playwright test --list`); 35 of them are `test.fixme` that keep the correct
+In numbers: 172 tests in 18 files (`npx playwright test --list`); 36 of them are `test.fixme` that keep the correct
 expectation for a known app bug; the registry holds 67 bugs, 6 High and 29 Medium.
 
 ## Bugs found
 
 Eight of the executed High/Medium findings (the full registry has 67, with steps and expected results:
 [`docs/exploratory.md` §6](docs/exploratory.md)). Bugs that a test covers stay in `test.fixme` with the bug id
-(here TS-024, TS-029, TS-031, TS-036, TS-051, TS-058).
+(here TS-002, TS-024, TS-029, TS-031, TS-036, TS-051, TS-058).
 
 | ID     | Area         | What happens                                                                                            |
 | ------ | ------------ | ------------------------------------------------------------------------------------------------------- |
@@ -40,23 +40,26 @@ Eight of the executed High/Medium findings (the full registry has 67, with steps
 
 ## What is inside
 
-| Path                                        | What it shows                                                                                                                                                            |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tests/e2e/cart/cart.spec.ts`               | UI flow built from fixtures, page objects and `test.step`                                                                                                                |
-| `tests/e2e/auth/`                           | Negative login in a guest session; access per role; registration with known bugs in `test.fixme`                                                                         |
-| `tests/e2e/checkout/`                       | 5 payment methods, guest and sign-in orders, discounts, boundary values of payment and address                                                                           |
-| `tests/e2e/catalog/`                        | Search, sort, filters, price slider, category pages, Rentals; 10 known bugs as `test.fixme`                                                                              |
-| `tests/api/brands/brands.spec.ts`           | API CRUD + auth checks with fixture setup/teardown                                                                                                                       |
-| `tests/api/products/products.spec.ts`       | Product list API: price limits, parent category slug                                                                                                                     |
-| `tests/e2e/db/`, `tests/api/db/`, `src/db/` | SQL checks through a read-only account: order amounts stored as shown, JOIN/GROUP BY counts vs the API, bcrypt passwords, card data stored in plain text (TS-029, fixme) |
-| `src/pages`, `src/components`               | Page Objects and shared UI parts (`HeaderComponent`, `ProductGridComponent`, `CatalogFiltersComponent`)                                                                  |
-| `src/api`, `src/data`, `src/fixtures`       | Typed API clients, unique test data builders, `test.extend` fixtures                                                                                                     |
-| `docs/exploratory.md`, `docs/test-cases.md` | Locator map, API map, bug registry; test cases with a requirement each                                                                                                   |
-| `CLAUDE.md`, `AGENTS.md`, `.claude/`        | Rules, skills, reviewer subagent and hooks for the AI agent                                                                                                              |
+| Path                                        | What it shows                                                                                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/e2e/cart/cart.spec.ts`               | UI flow built from fixtures, page objects and `test.step`                                                                                                                                   |
+| `tests/e2e/auth/`                           | Negative login in a guest session; access per role; registration with known bugs in `test.fixme`                                                                                            |
+| `tests/e2e/checkout/`                       | 5 payment methods, guest and sign-in orders, discounts, boundary values of payment and address                                                                                              |
+| `tests/e2e/catalog/`                        | Search, sort, filters, price slider, category pages, Rentals; 11 known bugs as `test.fixme`                                                                                                 |
+| `tests/api/brands/brands.spec.ts`           | API CRUD + auth checks with fixture setup/teardown; writes without a token (TS-002) as `test.fixme`                                                                                         |
+| `tests/api/products/products.spec.ts`       | Product list API: price limits, parent category slug, CO₂ sort over all pages, a page past the last one; 5 known bugs as `test.fixme`                                                       |
+| `tests/api/invoices/invoices.spec.ts`       | Order API: the total comes from the cart, not the request; the owner from the token; another customer cannot read the order; only an admin changes the status; 7 known bugs as `test.fixme` |
+| `tests/api/payment/payment-check.spec.ts`   | Payment check API: card fields, expiry, installment plans; 2 known bugs (TS-036) as `test.fixme`                                                                                            |
+| `tests/e2e/db/`, `tests/api/db/`, `src/db/` | SQL checks through a read-only account: order amounts stored as shown, JOIN/GROUP BY counts vs the API, bcrypt passwords, card data stored in plain text (TS-029, fixme)                    |
+| `src/pages`, `src/components`               | Page Objects and shared UI parts (`HeaderComponent`, `ProductGridComponent`, `CatalogFiltersComponent`)                                                                                     |
+| `src/api`, `src/data`, `src/fixtures`       | Typed API clients, unique test data builders, `test.extend` fixtures                                                                                                                        |
+| `docs/exploratory.md`, `docs/test-cases.md` | Locator map, API map, bug registry; test cases with a requirement each                                                                                                                      |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/`        | Rules, skills, reviewer subagent and hooks for the AI agent                                                                                                                                 |
 
 ## Quick start
 
-Requirements: Docker, Node 22 (`.nvmrc`). The Toolshop images are single-architecture (api/ui amd64, web/cron arm64):
+Requirements: Docker, Node 22 (`.nvmrc`). The images are pinned (Toolshop api and ui to release 2.5, the rest by digest),
+so a new upstream push cannot change the app under the tests. The Toolshop images are single-architecture (api/ui amd64, web/cron arm64):
 Docker Desktop emulates the other one; on Linux run `docker run --privileged --rm tonistiigi/binfmt --install all` once.
 
 ```bash
@@ -98,7 +101,7 @@ breached-password rule is not active here (details in `docs/exploratory.md`).
 - With `CI` set, `retries: 1` only records a trace, and `failOnFlakyTests` turns a pass-on-retry into a red run.
 - No secrets are needed: `.env.example` holds only the public demo accounts that Toolshop seeds locally and the
   read-only DB account of the local throwaway database.
-- Actions are pinned by commit SHA.
+- Actions are pinned by commit SHA, the gitleaks image by digest.
 
 ## Sessions and roles — why there is no storageState file
 

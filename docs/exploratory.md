@@ -24,7 +24,7 @@ the Laravel API and Angular source and executed read-only API checks the same mo
 
 - `docker-compose.yml` in this repo, compose project `pst`: `pst-angular-ui-1` (:4200), `pst-web-1` (nginx, API on :8091),
   `pst-laravel-api-1`, `pst-mariadb-1` (:3306), `pst-cron-1`. Containers started 16:57:11 UTC; seed data created 16:57:19 UTC.
-- Images: clean `testsmith/practice-software-testing-sprint5-*` (`SPRINT` unset).
+- Images: clean `testsmith/practice-software-testing-sprint5-*` (`SPRINT` unset; api and ui are release 2.5, pinned in `docker-compose.yml`).
 - **Versions disagree:** UI footer `v6.0.0 | Built 2026-07-05 | Angular 20.0.5` (dev mode), document titles end with
   `- Practice Software Testing - Toolshop - v5.0`, API `GET /status` → `{"version":"5.0","environment":"local","app_name":"Toolshop"}`.
   v6 UI features are present: Compare buttons, chat widget, live shop activity widget, "Testing Guide" banner, HTTP `QUERY` for lists.

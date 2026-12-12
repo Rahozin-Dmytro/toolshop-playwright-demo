@@ -1,4 +1,4 @@
-import { expect, test } from '../../../src/fixtures';
+import { expect, test, testCase } from '../../../src/fixtures';
 
 // Seeded catalog. Exact names matter: "Pliers" is also part of "Combination Pliers" and "Long Nose Pliers".
 const COMBINATION_PLIERS = 'Combination Pliers'; // $14.15, in stock
@@ -7,7 +7,7 @@ const PLIERS = 'Pliers'; // $12.01, in stock
 test.describe('Cart', () => {
   test(
     'should show the line price and the cart total when a product is added with quantity 2',
-    { tag: ['@smoke'] },
+    { tag: ['@smoke'], annotation: testCase('CART-01') },
     async ({ homePage, productPage, cartPage, cleanup }) => {
       await test.step('Open the product from the catalog', async () => {
         await homePage.open();
@@ -38,7 +38,7 @@ test.describe('Cart', () => {
 
   test(
     'should update the line price and the cart total when the quantity is changed',
-    { tag: ['@regression'] },
+    { tag: ['@regression'], annotation: testCase('CART-02') },
     async ({ seedCart, cartPage }) => {
       await test.step('Open a cart with 2 Combination Pliers and 1 Pliers', async () => {
         await seedCart([
@@ -64,7 +64,7 @@ test.describe('Cart', () => {
 
   test(
     'should show the empty cart message and hide the header cart link when the last item is removed',
-    { tag: ['@regression'] },
+    { tag: ['@regression'], annotation: testCase('CART-03') },
     async ({ seedCart, cartPage }) => {
       await test.step('Open a cart with 1 Combination Pliers', async () => {
         await seedCart([{ name: COMBINATION_PLIERS, quantity: 1 }]);
