@@ -15,9 +15,7 @@ export class HomePage {
   readonly searchButton: Locator;
   /** The `X` button: clears the search, the filters and the price range. */
   readonly searchResetButton: Locator;
-  /** "Searched for: <term>", shown once search results are rendered. */
   readonly searchCaption: Locator;
-  /** "<n> products found for '<term>'". */
   readonly searchResultCount: Locator;
   /** Library default names; the value is in `aria-valuenow`. */
   readonly minPriceHandle: Locator;

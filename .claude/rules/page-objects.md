@@ -15,7 +15,7 @@ paths:
   Toolshop names overlap (`Pliers` / `Long Nose Pliers`), and card links have a concatenated accessible name.
 - Shared UI (header, modals) → `src/components`, composed into pages as fields, not inherited.
 - No base-class chains. A small `open()` per page using relative URL (`baseURL` comes from config).
-- Register every new page object in `src/fixtures/index.ts`.
+- Register every new page object in `src/fixtures/pages.fixtures.ts`.
 
 Illustrative only — names may differ from the real `src/pages/HomePage.ts`, which is the one to copy:
 

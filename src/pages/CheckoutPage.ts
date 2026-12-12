@@ -4,7 +4,6 @@ import type { Credentials, PaymentMethod } from '../api/types';
 import type { Payment } from '../data/payment';
 import type { AddressLookupInput } from '../data/registration';
 
-/** Guest details on checkout step 2. */
 export interface GuestDetails {
   email: string;
   firstName: string;
@@ -16,7 +15,6 @@ export interface GuestDetails {
  * All steps are in the DOM at once; inactive ones are hidden, so role locators find only the active step.
  */
 export class CheckoutPage {
-  /** "Hello <first> <last>, you are already logged in. You can proceed to checkout." */
   readonly signedInMessage: Locator;
   readonly proceedSignedInButton: Locator;
   /** Sign-in form of step 2 (the default tab for a guest). */
@@ -31,7 +29,6 @@ export class CheckoutPage {
   /** Guest form messages in form order: email, first name, last name. */
   readonly guestErrors: Locator;
   readonly guestFirstNameError: Locator;
-  /** "Continuing as guest: <first> <last> (<email>)", shown once the guest form is accepted. */
   readonly guestContinuation: Locator;
   readonly proceedGuestButton: Locator;
 
@@ -43,7 +40,6 @@ export class CheckoutPage {
   readonly prefilledStreet: Locator;
   /** Enabled only when every address field has a value. */
   readonly proceedToPaymentButton: Locator;
-  /** Lookup failure on step 3, e.g. "The postal code format is not valid for the selected country." */
   readonly postcodeLookupError: Locator;
 
   readonly paymentMethod: Locator;
@@ -59,11 +55,10 @@ export class CheckoutPage {
   readonly validationCode: Locator;
   /** First click checks the payment, the second one places the order. Disabled while a touched field is invalid. */
   readonly confirmButton: Locator;
-  /** "Payment was successful" after the first Confirm. */
   readonly paymentSuccessMessage: Locator;
   readonly paymentErrorMessage: Locator;
 
-  /** "Thanks for your order! Your invoice number is INV-….". No role or test id. */
+  /** No role or test id. */
   readonly orderConfirmation: Locator;
 
   private readonly paymentStep: Locator;
@@ -147,7 +142,6 @@ export class CheckoutPage {
     await this.guestTab.click();
   }
 
-  /** Opens the guest tab, submits the details (no API call) and moves on to the billing address. */
   async proceedAsGuest(guest: GuestDetails): Promise<void> {
     await this.submitGuestDetails(guest);
     await this.proceedGuestButton.click();
@@ -162,12 +156,11 @@ export class CheckoutPage {
     await this.proceedToPaymentButton.click();
   }
 
-  /** Selects only the method, leaving its details untouched. */
   async selectPaymentMethod(method: PaymentMethod): Promise<void> {
     await this.paymentMethod.selectOption(method);
   }
 
-  /** Selects the method and types its details. Each field is left with Tab: the form validates on blur. */
+  /** Each field is left with Tab: the form validates on blur. */
   async choosePayment(payment: Payment): Promise<void> {
     await this.paymentMethod.selectOption(payment.method);
     switch (payment.method) {

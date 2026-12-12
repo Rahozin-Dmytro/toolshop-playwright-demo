@@ -5,7 +5,6 @@ export class ProductGridComponent {
   /** Loaded cards only: the skeletons shown before the first answer have no `product-<id>` test id. */
   readonly cards: Locator;
   readonly names: Locator;
-  /** `There are no products found.` — shown for an empty search, filter or category. */
   readonly noResults: Locator;
   /** Not rendered while the list fits on one page. */
   readonly pagination: Locator;
@@ -35,7 +34,6 @@ export class ProductGridComponent {
     await this.card(name).getByRole('heading', { name, exact: true }).click();
   }
 
-  /** Page buttons are named `Page-1`, `Page-2`, … */
   numberedButton(pageNumber: number): Locator {
     return this.pagination.getByRole('button', { name: `Page-${pageNumber}`, exact: true });
   }

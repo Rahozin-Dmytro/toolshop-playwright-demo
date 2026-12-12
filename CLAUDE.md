@@ -25,9 +25,10 @@ docker/mariadb/        init SQL: the read-only DB account `qa_readonly` used by 
 scripts/               toolshop-up.sh (`npm run app:up`), warm-up.mjs, ci-summary.mjs (CI job summary)
 .github/workflows/     CI: check → 2 shards, each with its own Toolshop → merged HTML report → GitHub Pages; gitleaks
 src/config/env.ts      single source of env vars (fails fast if missing)
-src/fixtures/index.ts  test.extend: role (browser session), apiContext, tokens, createdUser, createdBrand, cleanup,
-                       seedCart, orderRequest, db, clients, page objects; testCase()/knownBug() annotations
-                       — tests import test/expect ONLY from here
+src/fixtures/          index.ts merges the groups with mergeTests — tests import test/expect ONLY from index:
+                       api.fixtures.ts (role session, apiContext, clients, tokens), data.fixtures.ts (createdUser,
+                       createdBrand, cleanup, orderRequest, seedCart), pages.fixtures.ts (page objects),
+                       db.fixtures.ts (db), annotations.ts (testCase()/knownBug())
 src/pages/             one Page Object per page: readonly locators + action methods, no assertions
 src/components/        reusable UI parts used by several pages (header, modal, table)
 src/api/               API clients over apiContext, typed request/response, token passed per call
