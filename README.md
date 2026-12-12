@@ -18,7 +18,7 @@ type-check before the agent may finish.
 - [`docs/exploratory.md`](docs/exploratory.md) §6 — bug registry from exploratory work on the live app.
 - [`CLAUDE.md`](CLAUDE.md) and [`.claude/`](.claude) — the AI layer: rules, skills, reviewer subagent, hooks.
 
-In numbers: 169 tests in 17 files (`npx playwright test --list`); 35 of them are `test.fixme` that keep the correct
+In numbers: 171 tests in 18 files (`npx playwright test --list`); 35 of them are `test.fixme` that keep the correct
 expectation for a known app bug; the registry holds 67 bugs, 6 High and 29 Medium.
 
 ## Bugs found
@@ -45,7 +45,7 @@ Eight of the executed High/Medium findings (the full registry has 67, with steps
 | `tests/e2e/cart/cart.spec.ts`               | UI flow built from fixtures, page objects and `test.step`                                                                                                                |
 | `tests/e2e/auth/`                           | Negative login in a guest session; access per role; registration with known bugs in `test.fixme`                                                                         |
 | `tests/e2e/checkout/`                       | 5 payment methods, guest and sign-in orders, discounts, boundary values of payment and address                                                                           |
-| `tests/e2e/catalog/`                        | Search, sort, filters, price slider, category pages; 10 known bugs as `test.fixme`                                                                                       |
+| `tests/e2e/catalog/`                        | Search, sort, filters, price slider, category pages, Rentals; 10 known bugs as `test.fixme`                                                                              |
 | `tests/api/brands/brands.spec.ts`           | API CRUD + auth checks with fixture setup/teardown                                                                                                                       |
 | `tests/api/products/products.spec.ts`       | Product list API: price limits, parent category slug                                                                                                                     |
 | `tests/e2e/db/`, `tests/api/db/`, `src/db/` | SQL checks through a read-only account: order amounts stored as shown, JOIN/GROUP BY counts vs the API, bcrypt passwords, card data stored in plain text (TS-029, fixme) |
