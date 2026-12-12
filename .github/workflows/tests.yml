@@ -1,13 +1,14 @@
 name: Tests
 
+# Every change runs once in its pull request and once more on main after the merge (that run publishes the report).
+# A branch without a pull request runs nothing: all work goes through pull requests.
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     branches: [main]
 
-# A new push cancels the previous run of the same branch. The event name is part of the group,
-# so the push run and the pull_request run of the same commit do not cancel each other.
+# A new push cancels the previous run of the same pull request (or of main).
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true

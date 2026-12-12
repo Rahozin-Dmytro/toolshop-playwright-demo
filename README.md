@@ -91,7 +91,8 @@ breached-password rule is not active here (details in `docs/exploratory.md`).
 
 ## CI
 
-[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every push and pull request:
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs once for every pull request into `main` and once more on
+`main` after the merge:
 
 - `npm run check` goes first, so a lint or type error fails the run before Docker and browsers start.
 - Tests run in 2 shards. Each shard starts its own Toolshop in Docker: tests change data, so shards never share a database.
