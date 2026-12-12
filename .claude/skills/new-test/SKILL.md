@@ -8,7 +8,7 @@ description: Use when asked to write, add or automate a UI or API test, cover a 
 Follow the steps in order. Do not skip step 1–2 even for "small" tests.
 
 1. **Clarify the scenario.** State in one line: preconditions → action → expected result, and which tags. If the expected result is unknown, ask the user. If a `test-design` table exists, take the scenario, title and tag from it.
-2. **Reuse first.** Search `src/pages`, `src/components`, `src/api`, `src/data`, `src/fixtures/index.ts` for what already exists. Extend existing classes instead of creating parallel ones. Also search the specs for the same behaviour; extend the existing spec instead of duplicating coverage.
+2. **Reuse first.** Search `src/pages`, `src/components`, `src/api`, `src/data`, `src/fixtures/` for what already exists. Extend existing classes instead of creating parallel ones. Also search the specs for the same behaviour; extend the existing spec instead of duplicating coverage.
 3. **Explore before writing.** UI tests: open the page with Playwright MCP (`browser_navigate`, `browser_snapshot`). Take role/name/test-id from the accessibility snapshot. Note dynamic parts (spinners, toasts, async lists) — they need web-first assertions. API tests: send real requests, record status and body, compare them with the API docs and report differences. Delete anything you created.
 4. **Page Object / client.** Add locators as `readonly` fields and intent-named methods. Register new classes in fixtures. Follow `src/pages/HomePage.ts` / `src/api/BrandClient.ts`.
 5. **Spec.** Put it in `tests/e2e/<feature>/` or `tests/api/<feature>/`. Copy the shape of `tests/e2e/cart/cart.spec.ts` or `tests/api/brands/brands.spec.ts`. Data from `src/data` builders; setup/cleanup through fixtures/API.
