@@ -37,6 +37,8 @@ tests/e2e/<feature>/   UI specs; shared checkout steps in tests/e2e/checkout/ste
 tests/api/<feature>/   API specs; tests/*/db/ hold the DB checks (@db)
 docs/test-cases.md     test design: a row per test (requirement, status auto / fixme TS-xxx), linked by testCase('<ID>')
 docs/exploratory.md    locator map, API map, bug registry from the live app
+docs/setup-notes.md    environment details (Docker emulation, API cache, workers, DB account, buggy build), CI, commands
+docs/architecture.md   repo map, sessions and roles, AI layer, security (README keeps only the first-screen summary)
 ```
 
 ## Golden rules (non-negotiable)
