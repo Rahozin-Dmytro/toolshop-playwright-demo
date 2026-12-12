@@ -25,6 +25,7 @@ import { HomePage } from '../pages/HomePage';
 import { LoginPage } from '../pages/LoginPage';
 import { ProductPage } from '../pages/ProductPage';
 import { RegisterPage } from '../pages/RegisterPage';
+import { RentalsPage } from '../pages/RentalsPage';
 
 export type Role = 'guest' | 'customer' | 'admin';
 
@@ -100,6 +101,7 @@ interface Pages {
   adminDashboardPage: AdminDashboardPage;
   homePage: HomePage;
   categoryPage: CategoryPage;
+  rentalsPage: RentalsPage;
   productPage: ProductPage;
   cartPage: CartPage;
   registerPage: RegisterPage;
@@ -303,6 +305,9 @@ export const test = base.extend<Options & Api & Shop & Database & Pages, WorkerF
   },
   categoryPage: async ({ page }, use) => {
     await use(new CategoryPage(page));
+  },
+  rentalsPage: async ({ page }, use) => {
+    await use(new RentalsPage(page));
   },
   productPage: async ({ page }, use) => {
     await use(new ProductPage(page));
