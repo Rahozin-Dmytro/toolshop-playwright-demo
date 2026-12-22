@@ -40,6 +40,8 @@
     "eslint.config.mjs",
     "tsconfig.json",
     "playwright.config.ts",
+    "package.json",
+    ".github/workflows/",
     ".claude/settings.json",
     ".claude/hooks/"
   ]

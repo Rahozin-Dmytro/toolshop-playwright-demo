@@ -17,6 +17,12 @@ docker compose up -d --scale cron=0
 docker compose exec -T -u root laravel-api sh -c \
   'touch /var/www/storage/logs/laravel.log && chown -R www-data:www-data /var/www/storage'
 
+# A reseed starts order numbers over, but the PDFs of the old orders stay in the volume. The PDF job skips a number whose
+# file exists, so a new order would never get its own PDF, and its number would open the PDF of an old order.
+# Orders have 10 digits in the number, seeded invoices 11: the seeded PDFs stay, because making all 200 again keeps the
+# job busy for about 2 minutes.
+docker compose exec -T -u root laravel-api sh -c 'rm -f /var/www/storage/app/invoices/INV-??????????.pdf'
+
 # MariaDB takes a while to accept connections after its container starts: retry the seed until it works.
 log="$(mktemp)"
 seeded=false

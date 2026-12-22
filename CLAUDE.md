@@ -88,7 +88,7 @@ docs/architecture.md   repo map, sessions and roles, AI layer, security (README 
 ## Enforced automatically (do not try to bypass)
 
 - PreToolUse hook blocks forbidden patterns (see `.claude/hooks/forbidden-patterns.json`) and asks before editing
-  lint/ts/Playwright/hook configs. Hooks see only Claude's file tools (Write/Edit); in any file, ESLint in `npm run check`
+  lint/ts/Playwright/hook configs, `package.json` and CI workflows. Hooks see only Claude's file tools (Write/Edit); in any file, ESLint in `npm run check`
   (local and CI) still catches `waitForTimeout`, `force`, `.only`, `@ts-ignore`, `any` and fixed delays through `setTimeout`.
 - PostToolUse hook runs Prettier + ESLint on every edited `.ts`/`.js` file — fix every reported error before moving on.
   Markdown and JSON are not auto-formatted: `npm run check` includes `prettier --check .`.

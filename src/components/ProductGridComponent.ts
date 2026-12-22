@@ -9,7 +9,6 @@ export class ProductGridComponent {
   /** Not rendered while the list fits on one page. */
   readonly pagination: Locator;
   readonly nextButton: Locator;
-  readonly previousButton: Locator;
 
   constructor(private readonly page: Page) {
     // Seeded ids are upper-case ULIDs, ids created via the API lower-case.
@@ -21,7 +20,6 @@ export class ProductGridComponent {
       .getByRole('navigation')
       .filter({ has: page.getByRole('button', { name: 'Previous', exact: true }) });
     this.nextButton = this.pagination.getByRole('button', { name: 'Next', exact: true });
-    this.previousButton = this.pagination.getByRole('button', { name: 'Previous', exact: true });
   }
 
   /** Card link scoped by its exact heading: the link's own name is "Pliers Compare Pliers CO₂: … $12.01". */
