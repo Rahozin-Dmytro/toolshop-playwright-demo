@@ -88,7 +88,7 @@ the header cart link. Spec: `tests/e2e/cart/cart.spec.ts`; discounts are CHK-21â
 (`seedCart`), except in CART-01, and are deleted after the test.
 
 **Risks:** wrong totals after a change; a header that still shows a cart after the last item is removed; a remove control
-without an accessible name (TS-010, TS-023: the page object has to use a CSS locator).
+without an accessible name (TS-010: the page object has to use a CSS locator).
 
 | ID      | Pri | Preconditions                                     | Steps / input                                                                | Expected result                                                                       | Requirement                                                   | Status | Test title                                                                                     | Tag         |
 | ------- | --- | ------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------- | ----------- |
