@@ -46,6 +46,23 @@ test.describe('Access by role', () => {
       },
     );
 
+    test(
+      'should show the login page and the guest header when the customer signs out',
+      { tag: ['@regression'], annotation: testCase('AUTH-12') },
+      async ({ accountPage, loginPage, page }) => {
+        await accountPage.open();
+        await expect(accountPage.heading).toHaveText('My account');
+
+        // Safe with the seeded customer: the session token belongs to this test only.
+        await accountPage.header.signOut();
+
+        await expect(page).toHaveURL(/\/auth\/login$/);
+        await expect(loginPage.heading).toBeVisible();
+        await expect(loginPage.header.signInLink).toBeVisible();
+        await expect(loginPage.header.userMenu).toBeHidden();
+      },
+    );
+
     test.fixme(
       'should not show the login form when a signed-in customer opens the admin dashboard',
       { tag: ['@regression'], annotation: [testCase('AUTH-11'), knownBug('TS-022')] },

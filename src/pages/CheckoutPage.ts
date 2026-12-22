@@ -56,7 +56,6 @@ export class CheckoutPage {
   /** First click checks the payment, the second one places the order. Disabled while a touched field is invalid. */
   readonly confirmButton: Locator;
   readonly paymentSuccessMessage: Locator;
-  readonly paymentErrorMessage: Locator;
 
   /** No role or test id. */
   readonly orderConfirmation: Locator;
@@ -104,7 +103,6 @@ export class CheckoutPage {
     this.validationCode = payment.getByRole('textbox', { name: 'Validation Code' });
     this.confirmButton = payment.getByRole('button', { name: 'Confirm' });
     this.paymentSuccessMessage = payment.getByTestId('payment-success-message');
-    this.paymentErrorMessage = payment.getByTestId('payment-error-message');
 
     this.orderConfirmation = page.getByText('Thanks for your order!');
   }

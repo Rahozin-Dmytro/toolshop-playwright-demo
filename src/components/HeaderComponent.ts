@@ -38,6 +38,12 @@ export class HeaderComponent {
     await this.root.getByRole('link', { name: label, exact: true }).click();
   }
 
+  /** Removes the token and reloads the app; the route guard then sends an account page to `/auth/login`. */
+  async signOut(): Promise<void> {
+    await this.userMenu.click();
+    await this.signOutItem.click();
+  }
+
   async openCart(): Promise<void> {
     await this.cartLink.click();
   }
