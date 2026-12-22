@@ -8,7 +8,8 @@ a demo web shop built for testers, written with Playwright Test + TypeScript and
 **[Latest test report](https://rahozin-dmytro.github.io/toolshop-playwright-demo/)** (HTML, `main` branch) ·
 [test design](docs/test-cases.md) · [bug registry](docs/exploratory.md)
 
-- 173 tests in 18 files: UI, API and read-only database checks; 67 bugs found by exploratory testing (6 High, 29 Medium).
+- 173 tests in 18 files: UI, API and read-only database checks; 66 bugs in the registry
+  (6 High, 29 Medium): 62 reproduced on the live app, 4 found by code review.
 - **Skipped in the report means a known bug, on purpose.** The 37 skipped tests are `test.fixme`: each one covers a
   verified app bug, keeps the correct expectation and turns green once the bug is fixed.
 - An AI layer for Claude Code that is **enforced**, not just written down: path-scoped rules, workflow skills, a
@@ -27,7 +28,7 @@ a demo web shop built for testers, written with Playwright Test + TypeScript and
 
 ## Bugs found
 
-Eight of the executed High/Medium findings (the full registry has 67, with steps and expected results:
+Eight of the executed High/Medium findings (the full registry has 66, with steps and expected results:
 [`docs/exploratory.md` §6](docs/exploratory.md)). Bugs that a test covers stay in `test.fixme` with the bug id
 (here TS-002, TS-024, TS-029, TS-031, TS-036, TS-051, TS-058).
 
@@ -67,10 +68,11 @@ scans the whole git history, and a test that passes only on retry fails the run 
 
 ## How I built it
 
-I explored the app by hand and recorded the findings in [`docs/exploratory.md`](docs/exploratory.md), chose what to
-test and wrote the test cases, decided the architecture, and reviewed every change before merging. Claude Code wrote
-most of the code under the rules in [`.claude/`](.claude); ESLint, type checks and hooks enforce those rules, and every
-change after the initial scaffold went through a pull request with green CI.
+I explored the app together with Claude Code: it collected the locators through Playwright MCP, and I checked them in
+the app myself. The findings are in [`docs/exploratory.md`](docs/exploratory.md). I chose what to test and wrote the
+test cases, decided the architecture, and reviewed every change before merging. Claude Code wrote most of the code
+under the rules in [`.claude/`](.claude); ESLint, type checks and hooks enforce those rules, and every change after
+the initial scaffold went through a pull request with green CI.
 
 ## Architecture
 
